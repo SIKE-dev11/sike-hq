@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIKE — Mobile Owner Dashboard (Compact)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'jet-black': '#08090D',
+        'cerulean-blue': '#168CFF',
+        'neon-rose': '#FF3D91',
+        'primary': '#168CFF',
+        'on-primary': '#001C3B',
+        'primary-container': '#003060',
+        'on-primary-container': '#D5E3FF',
+        'secondary': '#FF3D91',
+        'on-secondary': '#3E001D',
+        'secondary-container': '#650032',
+        'on-secondary-container': '#FFD9E2',
+        'surface': '#08090D',
+        'surface-container-low': '#0F1117',
+        'surface-container': '#141720',
+        'surface-container-high': '#1C202B',
+        'surface-container-highest': '#252A38',
+        'on-surface': '#F1F0F6',
+        'on-surface-variant': '#ABAAB0',
+        'outline': '#5E5E63',
+        'outline-variant': '#262934',
+        'success': '#26C289',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#EE9800',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'error': '#FF5449',
+        'on-error': '#410002',
+        'error-container': '#690005',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'body': ['"Reddit Sans"', 'sans-serif'],
+        'label': ['"Reddit Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Reddit+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col bg-surface pb-16" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Sticky Top Bar (h-12) -->
+    <header class="h-12 sticky top-0 z-20 bg-surface-container-low border-b border-outline-variant px-gutter-md flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" fill="#08090D" stroke="#168CFF" stroke-width="1.75"></rect>
+          <path d="M8 15.5L11.2 8.5L13.6 13L16 8.5" stroke="#F1F0F6" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="16.5" cy="15.5" r="1.5" fill="#FF3D91"></circle>
+        </svg>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">SIKE</span>
+        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+          <span>Live</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" onclick="openMobilePause()" class="px-gutter-sm py-1 rounded bg-secondary text-on-secondary font-label text-label-sm">Pause AI</button>
+        <button type="button" onclick="switchCompactTab(&#39;approvals&#39;)" aria-label="Notifications" class="relative w-8 h-8 rounded bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-headline-sm">notifications</span>
+          <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm flex items-center justify-center tabular-nums">4</span>
+        </button>
+        <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-headline text-label-sm">OW</div>
+      </div>
+    </header>
+
+    <!-- Compact Main Content -->
+    <main class="p-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Compact Header + Sample Tag -->
+      <div class="flex items-center justify-between">
+        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-headline-md text-on-surface">Owner Control</h1>
+        <span class="px-gutter-sm py-0.5 rounded bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant">Sample · ₹0 Policy</span>
+      </div>
+
+      <!-- Compact 2x2 KPI Grid -->
+      <section aria-label="Company KPIs" class="grid grid-cols-2 gap-gutter-xs">
+        <div class="bg-surface-container border border-outline-variant rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+          <span class="font-label text-label-sm text-on-surface-variant">Employees</span>
+          <div class="flex items-center justify-between pt-0.5">
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">20</span>
+            <span class="font-mono text-mono-sm text-success">12 active</span>
+          </div>
+        </div>
+        <div class="bg-surface-container border border-secondary rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+          <span class="font-label text-label-sm text-on-surface">Approvals</span>
+          <div class="flex items-center justify-between pt-0.5">
+            <span class="font-headline text-headline-md text-secondary tabular-nums">4</span>
+            <span class="font-mono text-mono-sm text-secondary">Action req.</span>
+          </div>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+          <span class="font-label text-label-sm text-on-surface-variant">Tasks Done</span>
+          <div class="flex items-center justify-between pt-0.5">
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">342</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant">18 pending</span>
+          </div>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+          <span class="font-label text-label-sm text-on-surface-variant">Spend / Health</span>
+          <div class="flex items-center justify-between pt-0.5">
+            <span class="font-headline text-headline-md text-success tabular-nums">₹0</span>
+            <span class="font-mono text-mono-sm text-success">99.4% OK</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compact Tabbed Workspace -->
+      <section class="bg-surface-container border border-outline-variant rounded-md flex flex-col">
+        <!-- Horizontal Scrollable Section Tabs -->
+        <div role="tablist" aria-label="Mobile dashboard sections" class="flex items-center gap-gutter-xs overflow-x-auto border-b border-outline-variant px-gutter-sm bg-surface-container-low rounded-t-md">
+          <button type="button" role="tab" aria-selected="true" onclick="switchCompactTab(&#39;approvals&#39;)" id="mtab-approvals" class="mtab-btn px-gutter-sm py-gutter-sm border-b-2 border-primary text-on-surface font-label text-label-sm whitespace-nowrap">Approvals (4)</button>
+          <button type="button" role="tab" aria-selected="false" onclick="switchCompactTab(&#39;employees&#39;)" id="mtab-employees" class="mtab-btn px-gutter-sm py-gutter-sm border-b-2 border-transparent text-on-surface-variant font-label text-label-sm whitespace-nowrap">Employees</button>
+          <button type="button" role="tab" aria-selected="false" onclick="switchCompactTab(&#39;subagents&#39;)" id="mtab-subagents" class="mtab-btn px-gutter-sm py-gutter-sm border-b-2 border-transparent text-on-surface-variant font-label text-label-sm whitespace-nowrap">Sub-Agents (2)</button>
+          <button type="button" role="tab" aria-selected="false" onclick="switchCompactTab(&#39;competitors&#39;)" id="mtab-competitors" class="mtab-btn px-gutter-sm py-gutter-sm border-b-2 border-transparent text-on-surface-variant font-label text-label-sm whitespace-nowrap">Competitors</button>
+          <button type="button" role="tab" aria-selected="false" onclick="switchCompactTab(&#39;storage&#39;)" id="mtab-storage" class="mtab-btn px-gutter-sm py-gutter-sm border-b-2 border-transparent text-on-surface-variant font-label text-label-sm whitespace-nowrap">Storage</button>
+          <button type="button" role="tab" aria-selected="false" onclick="switchCompactTab(&#39;health&#39;)" id="mtab-health" class="mtab-btn px-gutter-sm py-gutter-sm border-b-2 border-transparent text-on-surface-variant font-label text-label-sm whitespace-nowrap">Health &amp; Budget</button>
+        </div>
+
+        <!-- TAB 1: APPROVALS & LIVE ACTIVITY (Default compact view) -->
+        <div id="mpanel-approvals" class="mpanel p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col gap-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-headline text-label-md text-on-surface">Dispatch Competitor Digest</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">10:04</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant">EMP-07 · Telegram broadcast sign-off</p>
+            <div class="grid grid-cols-2 gap-gutter-xs pt-1">
+              <button type="button" onclick="this.parentElement.innerHTML=&#39;&lt;span class=\&#39;font-mono text-mono-sm text-success\&#39;&gt;Approved&lt;/span&gt;&#39;" class="py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Approve</button>
+              <button type="button" onclick="this.parentElement.innerHTML=&#39;&lt;span class=\&#39;font-mono text-mono-sm text-error\&#39;&gt;Rejected&lt;/span&gt;&#39;" class="py-1.5 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Reject</button>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col gap-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-headline text-label-md text-on-surface">Create GitHub PR #418</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">09:48</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant">EMP-04 · sike-core/competitor-parser</p>
+            <div class="grid grid-cols-2 gap-gutter-xs pt-1">
+              <button type="button" onclick="this.parentElement.innerHTML=&#39;&lt;span class=\&#39;font-mono text-mono-sm text-success\&#39;&gt;Approved&lt;/span&gt;&#39;" class="py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Approve</button>
+              <button type="button" onclick="this.parentElement.innerHTML=&#39;&lt;span class=\&#39;font-mono text-mono-sm text-error\&#39;&gt;Rejected&lt;/span&gt;&#39;" class="py-1.5 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Reject</button>
+            </div>
+          </div>
+
+          <!-- Compact Live Activity Strip -->
+          <div class="pt-gutter-xs border-t border-outline-variant flex flex-col gap-1 text-body-sm">
+            <span class="font-headline text-label-sm text-on-surface-variant uppercase">Live Activity</span>
+            <div class="flex justify-between"><span class="text-on-surface">EMP-02 indexed 14 YT channels</span><span class="font-mono text-on-surface-variant">10:08</span></div>
+            <div class="flex justify-between"><span class="text-warning">X token expiring</span><span class="font-mono text-on-surface-variant">09:52</span></div>
+            <div class="flex justify-between"><span class="text-error">EMP-19 Ollama timeout</span><span class="font-mono text-on-surface-variant">09:37</span></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: EMPLOYEES (20) -->
+        <div id="mpanel-employees" hidden class="mpanel p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap gap-1 font-mono text-mono-sm">
+            <span class="px-1.5 py-0.5 rounded bg-success-container text-on-success-container">12 Active</span>
+            <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container">4 Busy</span>
+            <span class="px-1.5 py-0.5 rounded bg-warning-container text-on-warning-container">2 Idle</span>
+            <span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container">1 Error</span>
+          </div>
+          <div id="mobileEmployeesList" class="flex flex-col gap-1 text-body-sm"></div>
+        </div>
+
+        <!-- TAB 3: COMPETITORS -->
+        <div id="mpanel-competitors" hidden class="mpanel p-gutter-md flex flex-col gap-gutter-sm">
+          <span class="px-gutter-sm py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm self-start">Public Content Only</span>
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex justify-between items-center">
+            <div>
+              <span class="font-headline text-label-md text-on-surface block">@BuildFastAI · YouTube</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">412K subs (Actual)</span>
+            </div>
+            <span class="font-mono text-mono-sm text-success tabular-nums">+6.4%</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex justify-between items-center">
+            <div>
+              <span class="font-headline text-label-md text-on-surface block">@agentops_hq · Threads</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">64.2K (Estimate)</span>
+            </div>
+            <span class="font-mono text-mono-sm text-secondary tabular-nums">+11.8%</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex justify-between items-center">
+            <div>
+              <span class="font-headline text-label-md text-on-surface block">PromptCraft · LinkedIn</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">Followers: Unavailable</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant">Monitored</span>
+          </div>
+        </div>
+
+        <!-- TAB 4: STORAGE & PLATFORMS -->
+        <div id="mpanel-storage" hidden class="mpanel p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col gap-1">
+            <div class="flex justify-between text-body-sm">
+              <span class="font-headline text-on-surface">1. Local Laptop SSD</span>
+              <span class="font-mono text-primary tabular-nums">314.8 / 512 GB</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden"><div class="bg-primary h-full" style="width: 61.5%"></div></div>
+            <span class="font-body text-body-sm text-success">197.2 GB free</span>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col gap-1">
+            <div class="flex justify-between text-body-sm">
+              <span class="font-headline text-on-surface">2. Altare Cloud</span>
+              <span class="font-mono text-success tabular-nums">18.4 / 50.0 GB</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden"><div class="bg-success h-full" style="width: 36.8%"></div></div>
+            <span class="font-body text-body-sm text-on-surface-variant">31.6 GB remaining</span>
+          </div>
+
+          <div class="pt-1 border-t border-outline-variant flex items-center justify-between text-body-sm">
+            <span class="text-on-surface">Connected Platforms</span>
+            <span class="font-mono text-on-surface-variant">6 Connected · 1 Auth Req (X)</span>
+          </div>
+        </div>
+
+        <!-- TAB 5: HEALTH & BUDGET -->
+        <div id="mpanel-health" hidden class="mpanel p-gutter-md flex flex-col gap-gutter-sm text-body-sm">
+          <div class="flex justify-between items-center bg-surface-container-low border border-outline-variant rounded p-gutter-sm">
+            <span class="text-on-surface font-medium">Free-Only Mode</span>
+            <span class="font-mono text-success tabular-nums">₹0.00 spent</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-outline-variant"><span>System Health</span><span class="font-mono text-success">99.4%</span></div>
+          <div class="flex justify-between py-1 border-b border-outline-variant"><span>Local Ollama Load</span><span class="font-mono text-primary">68% (0 cost)</span></div>
+          <div class="flex justify-between py-1 border-b border-outline-variant"><span>Gemini Free Tier</span><span class="font-mono text-success">32% (0 cost)</span></div>
+          <div class="flex justify-between py-1"><span>Errors / Warnings</span><span class="font-mono text-warning">2 / 3</span></div>
+        </div>
+
+        <!-- TAB 6: SUB-AGENT CONTROL CENTRE -->
+        <div id="mpanel-subagents" hidden class="mpanel p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-headline text-label-lg text-on-surface">Sub-Agent Control</span>
+            <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">Max 3 / Emp</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <div class="bg-surface-container-low border border-outline-variant rounded p-1.5 flex flex-col">
+              <span class="font-label text-label-sm text-on-surface-variant">Total</span>
+              <span id="mobCompSubTotal" class="font-headline text-label-lg text-on-surface tabular-nums">7</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded p-1.5 flex flex-col">
+              <span class="font-label text-label-sm text-on-surface-variant">Working</span>
+              <span id="mobCompSubWorking" class="font-headline text-label-lg text-success tabular-nums">3</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded p-1.5 flex flex-col">
+              <span class="font-label text-label-sm text-on-surface-variant">Idle</span>
+              <span id="mobCompSubIdle" class="font-headline text-label-lg text-warning tabular-nums">0</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded p-1.5 flex flex-col">
+              <span class="font-label text-label-sm text-on-surface-variant">Paused</span>
+              <span id="mobCompSubPaused" class="font-headline text-label-lg text-on-surface-variant tabular-nums">1</span>
+            </div>
+            <div class="bg-surface-container-low border border-secondary rounded p-1.5 flex flex-col">
+              <span class="font-label text-label-sm text-on-surface">Pending</span>
+              <span id="mobCompSubPending" class="font-headline text-label-lg text-secondary tabular-nums">2</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded p-1.5 flex flex-col">
+              <span class="font-label text-label-sm text-on-surface-variant">Failed</span>
+              <span id="mobCompSubFailed" class="font-headline text-label-lg text-error tabular-nums">1</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-headline text-label-sm text-on-surface-variant uppercase">Pending Approvals</span>
+            <div id="mobCompSubPendingList" class="flex flex-col gap-1"></div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-headline text-label-sm text-on-surface-variant uppercase">20 Employees · Tap to Expand</span>
+            <div id="mobCompSubEmpList" class="flex flex-col gap-1"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Mobile Bottom Navigation (h-14) -->
+    <nav aria-label="Mobile bottom navigation" class="fixed bottom-0 left-0 right-0 h-14 bg-surface-container-low border-t border-outline-variant grid grid-cols-5 z-30">
+      <button type="button" onclick="switchCompactTab(&#39;approvals&#39;)" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-headline-sm">home</span>
+        <span class="font-label text-label-sm">Home</span>
+      </button>
+      <button type="button" onclick="switchCompactTab(&#39;employees&#39;)" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-headline-sm">groups</span>
+        <span class="font-label text-label-sm">Team</span>
+      </button>
+      <button type="button" onclick="switchCompactTab(&#39;competitors&#39;)" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-headline-sm">radar</span>
+        <span class="font-label text-label-sm">Intel</span>
+      </button>
+      <button type="button" onclick="switchCompactTab(&#39;storage&#39;)" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-headline-sm">hard_drive</span>
+        <span class="font-label text-label-sm">Storage</span>
+      </button>
+      <button type="button" onclick="switchCompactTab(&#39;health&#39;)" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant">
+        <span class="material-symbols-outlined text-headline-sm">monitor_heart</span>
+        <span class="font-label text-label-sm">Health</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Mobile Pause Confirmation -->
+  <div id="mobilePauseModal" hidden class="fixed inset-0 z-50 bg-jet-black/80 flex items-center justify-center p-gutter-lg">
+    <div class="bg-surface-container border border-secondary rounded-lg w-full max-w-sm p-gutter-lg flex flex-col gap-gutter-md">
+      <h3 class="font-headline text-headline-sm text-on-surface">Pause AI Operations?</h3>
+      <p class="font-body text-body-sm text-on-surface-variant">All 20 AI employees will pause immediately. No local files will be deleted.</p>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <button type="button" onclick="document.getElementById(&#39;mobilePauseModal&#39;).hidden=true" class="py-gutter-sm rounded bg-surface-container-high border border-outline-variant font-label text-label-md text-on-surface">Cancel</button>
+        <button type="button" onclick="document.getElementById(&#39;mobilePauseModal&#39;).hidden=true" class="py-gutter-sm rounded bg-secondary text-on-secondary font-label text-label-md">Confirm Pause</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mobEmps = [
+      'EMP-01 · Aria Lin · Active', 'EMP-02 · Marcus Chen · Active', 'EMP-03 · Elena Rostova · Busy',
+      'EMP-04 · Kaelen Thorne · Active', 'EMP-05 · Nadia Patel · Active', 'EMP-06 · Liam O’Connor · Idle',
+      'EMP-07 · Rhea Vance · Busy', 'EMP-08 · Devon Brooks · Active', 'EMP-09 · Sora Takahashi · Active',
+      'EMP-10 · Zara Al-Mansoor · Busy', 'EMP-11 · Julian Mercer · Active', 'EMP-12 · Clara Novak · Active',
+      'EMP-13 · Tariq Hassan · Active', 'EMP-14 · Maya Lin-Park · Idle', 'EMP-15 · Soren Lindqvist · Busy',
+      'EMP-16 · Chloe Sterling · Active', 'EMP-17 · Mateo Silva · Active', 'EMP-18 · Hannah Kim · Paused',
+      'EMP-19 · Victor Kalu · Error', 'EMP-20 · Iris Sterling · Active'
+    ];
+    document.getElementById('mobileEmployeesList').innerHTML = mobEmps.map(e => `
+      <div class="bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface">${e}</div>
+    `).join('');
+
+    function switchCompactTab(tab) {
+      document.querySelectorAll('.mpanel').forEach(p => p.hidden = true);
+      const target = document.getElementById('mpanel-' + tab);
+      if (target) target.hidden = false;
+      document.querySelectorAll('.mtab-btn').forEach(b => {
+        b.classList.remove('border-primary', 'text-on-surface');
+        b.classList.add('border-transparent', 'text-on-surface-variant');
+        b.setAttribute('aria-selected', 'false');
+      });
+      const activeBtn = document.getElementById('mtab-' + tab);
+      if (activeBtn) {
+        activeBtn.classList.add('border-primary', 'text-on-surface');
+        activeBtn.classList.remove('border-transparent', 'text-on-surface-variant');
+        activeBtn.setAttribute('aria-selected', 'true');
+      }
+    }
+    function openMobilePause() {
+      document.getElementById('mobilePauseModal').hidden = false;
+    }
+
+    const mobCompSubs = {
+      'EMP-09': [
+        { id: 'SUB-09A', name: 'B-Roll Cutter', task: 'Trimming 4K clips', model: 'Ollama · llama3.2', status: 'Working', progress: 68, ram: '1.1 GB', tokens: '14.2K', cost: '₹0.00' },
+        { id: 'SUB-09B', name: 'Audio Normalizer', task: 'LUFS leveling draft #12', model: 'Ollama · local-dsp', status: 'Working', progress: 84, ram: '1.0 GB', tokens: '8.4K', cost: '₹0.00' },
+        { id: 'SUB-09C', name: 'Auto-Caption Sync', task: 'Generate SRT timestamps', model: 'Gemini Free Tier', status: 'Awaiting Approval', progress: 0, ram: '0.6 GB est.', tokens: '0', cost: '₹0.00' }
+      ],
+      'EMP-06': [
+        { id: 'SUB-06A', name: 'Hook Variant Writer', task: 'Drafting 5 opening hooks', model: 'Ollama · llama3.2', status: 'Working', progress: 52, ram: '0.8 GB', tokens: '11.0K', cost: '₹0.00' }
+      ],
+      'EMP-02': [
+        { id: 'SUB-02A', name: 'Shorts Trend Miner', task: 'Scanning AI Shorts tags', model: 'Ollama · qwen2.5', status: 'Paused', progress: 40, ram: '0.4 GB', tokens: '6.1K', cost: '₹0.00' },
+        { id: 'SUB-02B', name: 'Thumbnail Hook Scout', task: 'Extract CTR title patterns', model: 'Gemini Free Tier', status: 'Awaiting Approval', progress: 0, ram: '0.5 GB est.', tokens: '0', cost: '₹0.00' }
+      ],
+      'EMP-19': [
+        { id: 'SUB-19A', name: 'Regression Runner', task: 'Ollama timeout test #4', model: 'Ollama · llama3.2', status: 'Failed', progress: 22, ram: '0.7 GB', tokens: '4.3K', cost: '₹0.00' }
+      ]
+    };
+
+    let mobCompExpanded = 'EMP-09';
+
+    function mobCompSubBadge(st) {
+      if (st === 'Working') return 'bg-success-container text-on-success-container';
+      if (st === 'Idle') return 'bg-warning-container text-on-warning-container';
+      if (st === 'Awaiting Approval') return 'bg-secondary-container text-on-secondary-container';
+      if (st === 'Failed') return 'bg-error-container text-on-error-container';
+      return 'bg-surface-container-high text-on-surface-variant';
+    }
+
+    function renderMobCompSub() {
+      let total = 0, working = 0, idle = 0, paused = 0, pending = 0, failed = 0;
+      const pendingItems = [];
+      Object.keys(mobCompSubs).forEach(empId => {
+        mobCompSubs[empId].forEach(s => {
+          total++;
+          if (s.status === 'Working') working++;
+          else if (s.status === 'Idle') idle++;
+          else if (s.status === 'Paused') paused++;
+          else if (s.status === 'Awaiting Approval') { pending++; pendingItems.push({ empId, s }); }
+          else if (s.status === 'Failed' || s.status === 'Disabled') failed++;
+        });
+      });
+
+      document.getElementById('mobCompSubTotal').textContent = total;
+      document.getElementById('mobCompSubWorking').textContent = working;
+      document.getElementById('mobCompSubIdle').textContent = idle;
+      document.getElementById('mobCompSubPaused').textContent = paused;
+      document.getElementById('mobCompSubPending').textContent = pending;
+      document.getElementById('mobCompSubFailed').textContent = failed;
+      document.getElementById('mtab-subagents').textContent = `Sub-Agents (${pending})`;
+
+      document.getElementById('mobCompSubPendingList').innerHTML = pendingItems.length === 0
+        ? '<p class="text-body-sm text-on-surface-variant">No pending requests.</p>'
+        : pendingItems.map(({ empId, s }) => `
+            <div class="bg-surface-container-low border border-secondary rounded p-gutter-sm flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-headline text-label-md text-on-surface">${s.name} (${s.id})</span>
+                <span class="font-mono text-mono-sm text-secondary">${empId}</span>
+              </div>
+              <span class="text-body-sm text-on-surface-variant">${s.task} · ${s.model}</span>
+              <div class="grid grid-cols-2 gap-gutter-xs pt-1">
+                <button type="button" onclick="mobCompApprove('${empId}','${s.id}')" class="py-1 rounded bg-primary text-on-primary font-label text-label-sm">Approve</button>
+                <button type="button" onclick="mobCompRemove('${empId}','${s.id}')" class="py-1 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Reject</button>
+              </div>
+            </div>
+          `).join('');
+
+      document.getElementById('mobCompSubEmpList').innerHTML = mobEmps.map(str => {
+        const parts = str.split(' · ');
+        const empId = parts[0];
+        const empName = parts[1];
+        const list = mobCompSubs[empId] || [];
+        const isOpen = mobCompExpanded === empId;
+        return `
+          <div class="bg-surface-container-low border border-outline-variant rounded overflow-hidden">
+            <button type="button" onclick="mobCompExpanded = mobCompExpanded === '${empId}' ? null : '${empId}'; renderMobCompSub();" class="w-full px-gutter-sm py-1.5 flex items-center justify-between text-left">
+              <span class="font-mono text-mono-sm text-on-surface">${empId} · ${empName}</span>
+              <span class="font-mono text-mono-sm ${list.length ? 'text-primary' : 'text-on-surface-variant'}">${list.length}/3 ${isOpen ? '▲' : '▼'}</span>
+            </button>
+            ${isOpen ? `
+              <div class="px-gutter-sm pb-gutter-sm border-t border-outline-variant flex flex-col gap-1">
+                ${list.length === 0
+                  ? '<p class="text-body-sm text-on-surface-variant pt-1">No sub-agents assigned (0/3).</p>'
+                  : list.map(s => `
+                      <div class="bg-surface-container border border-outline-variant rounded p-1.5 flex flex-col gap-1 mt-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="font-headline text-label-sm text-on-surface">${s.name} (${s.id})</span>
+                          <span class="px-1.5 py-0.5 rounded font-mono text-mono-sm ${mobCompSubBadge(s.status)}">${s.status}</span>
+                        </div>
+                        <span class="text-body-sm text-on-surface-variant">Parent: ${empId} · ${s.task}</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant">${s.model} · ${s.ram} · ${s.tokens} · ${s.cost}</span>
+                        <div class="w-full h-1 rounded-full bg-surface-container-high overflow-hidden"><div class="h-full bg-primary" style="width:${s.progress}%"></div></div>
+                        <div class="flex flex-wrap gap-1 pt-0.5">
+                          ${s.status === 'Awaiting Approval' ? `<button type="button" onclick="mobCompApprove('${empId}','${s.id}')" class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-label text-label-sm">Approve</button>` : ''}
+                          ${s.status === 'Working' ? `<button type="button" onclick="mobCompSet('${empId}','${s.id}','Paused')" class="px-1.5 py-0.5 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm">Pause</button>` : ''}
+                          ${s.status === 'Paused' ? `<button type="button" onclick="mobCompSet('${empId}','${s.id}','Working')" class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-label text-label-sm">Resume</button>` : ''}
+                          <button type="button" onclick="mobCompSet('${empId}','${s.id}','Disabled')" class="px-1.5 py-0.5 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm">Disable</button>
+                          <button type="button" onclick="mobCompRemove('${empId}','${s.id}')" class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-label text-label-sm">Remove</button>
+                        </div>
+                      </div>
+                    `).join('')
+                }
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function mobCompApprove(empId, subId) {
+      const s = (mobCompSubs[empId] || []).find(x => x.id === subId);
+      if (s) { s.status = 'Working'; s.progress = 15; }
+      renderMobCompSub();
+    }
+    function mobCompSet(empId, subId, st) {
+      const s = (mobCompSubs[empId] || []).find(x => x.id === subId);
+      if (s) s.status = st;
+      renderMobCompSub();
+    }
+    function mobCompRemove(empId, subId) {
+      mobCompSubs[empId] = (mobCompSubs[empId] || []).filter(x => x.id !== subId);
+      renderMobCompSub();
+    }
+
+    renderMobCompSub();
+  </script>
+
+
+</body></html>

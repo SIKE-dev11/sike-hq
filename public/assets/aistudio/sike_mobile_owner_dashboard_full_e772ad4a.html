@@ -1,0 +1,974 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIKE — Mobile Owner Dashboard (Full)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'jet-black': '#08090D',
+        'cerulean-blue': '#168CFF',
+        'neon-rose': '#FF3D91',
+        'primary': '#168CFF',
+        'on-primary': '#001C3B',
+        'primary-container': '#003060',
+        'on-primary-container': '#D5E3FF',
+        'secondary': '#FF3D91',
+        'on-secondary': '#3E001D',
+        'secondary-container': '#650032',
+        'on-secondary-container': '#FFD9E2',
+        'surface': '#08090D',
+        'surface-container-low': '#0F1117',
+        'surface-container': '#141720',
+        'surface-container-high': '#1C202B',
+        'surface-container-highest': '#252A38',
+        'on-surface': '#F1F0F6',
+        'on-surface-variant': '#ABAAB0',
+        'outline': '#5E5E63',
+        'outline-variant': '#262934',
+        'success': '#26C289',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#EE9800',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'error': '#FF5449',
+        'on-error': '#410002',
+        'error-container': '#690005',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'body': ['"Reddit Sans"', 'sans-serif'],
+        'label': ['"Reddit Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Reddit+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col bg-surface pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sticky Top Header -->
+    <header class="h-14 sticky top-0 z-20 bg-surface-container-low border-b border-outline-variant px-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" fill="#08090D" stroke="#168CFF" stroke-width="1.75"></rect>
+          <path d="M8 15.5L11.2 8.5L13.6 13L16 8.5" stroke="#F1F0F6" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="16.5" cy="15.5" r="1.5" fill="#FF3D91"></circle>
+        </svg>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">SIKE</span>
+        <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+          <span data-design-text-token="label-sm">Live</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <a href="#sec-approvals" aria-label="Pending Approvals" class="relative w-10 h-10 rounded bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-headline-md">notifications</span>
+          <span data-design-text-token="mono-sm" class="absolute top-1 right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm flex items-center justify-center tabular-nums">4</span>
+        </a>
+        <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-headline text-label-md">OW</div>
+      </div>
+    </header>
+
+    <!-- Full Vertically Scrolling Main Content -->
+    <main class="p-gutter-lg flex flex-col gap-gutter-xl">
+
+      <!-- 1. OWNER CONTROL HEADER & QUICK ACTIONS -->
+      <section id="sec-home" class="flex flex-col gap-gutter-md scroll-mt-16">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface">Owner Control</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sample Data · Free-Only Mode (₹0.00)</p>
+          </div>
+          <span data-design-text-token="mono-sm" class="px-gutter-sm py-1 rounded bg-surface-container border border-outline-variant font-mono text-mono-sm text-on-surface-variant tabular-nums">10:25 AM</span>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-2 gap-gutter-sm" role="group" aria-label="Quick Actions">
+          <button type="button" onclick="togglePauseAI(this)" class="flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-secondary text-on-secondary font-label text-label-md">
+            <span class="material-symbols-outlined text-headline-sm">pause_circle</span>
+            <span data-design-text-token="label-md">Pause All AI</span>
+          </button>
+          <button type="button" onclick="triggerActionFeedback(this, &#39;Synced 6/11&#39;)" class="flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-headline-sm">sync</span>
+            <span data-design-text-token="label-md">Sync Platforms</span>
+          </button>
+          <button type="button" onclick="triggerActionFeedback(this, &#39;99.4% Healthy&#39;)" class="flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-container border border-outline-variant text-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-headline-sm text-success">monitor_heart</span>
+            <span data-design-text-token="label-md">Health Check</span>
+          </button>
+          <button type="button" onclick="triggerActionFeedback(this, &#39;Digest Queued&#39;)" class="flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-container border border-outline-variant text-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-headline-sm text-primary">summarize</span>
+            <span data-design-text-token="label-md">Run Digest</span>
+          </button>
+        </div>
+
+        <!-- 2. COMPACT COMPANY KPI CARDS (8 KPIs in 2x4 grid) -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Total Employees</span>
+            <div class="flex items-baseline justify-between">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">20</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">12 active</span>
+            </div>
+          </article>
+
+          <article class="bg-surface-container border border-secondary rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Pending Approvals</span>
+            <div class="flex items-baseline justify-between">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-secondary tabular-nums">4</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-secondary">Action req.</span>
+            </div>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Completed Tasks</span>
+            <div class="flex items-baseline justify-between">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">342</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">+28 today</span>
+            </div>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pending Tasks</span>
+            <div class="flex items-baseline justify-between">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">18</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">4 running</span>
+            </div>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Failed Tasks</span>
+            <div class="flex items-baseline justify-between">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-error tabular-nums">2</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-error">EMP-19, 14</span>
+            </div>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">System Health</span>
+            <div class="flex items-baseline justify-between">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-success tabular-nums">99.4%</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">Healthy</span>
+            </div>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Resource Usage</span>
+            <div class="flex items-baseline justify-between">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">42%</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">13.4/32 GB</span>
+            </div>
+          </article>
+
+          <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Policy Spend</span>
+            <div class="flex items-baseline justify-between">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-success tabular-nums">₹0.00</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Free-Only</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3. PENDING APPROVALS (All 4 visible) -->
+      <section id="sec-approvals" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md scroll-mt-16">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Pending Approvals</h2>
+          <span data-design-text-token="mono-sm" class="px-gutter-sm py-0.5 rounded bg-secondary-container text-on-secondary-container font-mono text-mono-sm tabular-nums">4 Pending</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Approval 1 -->
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">Dispatch Competitor Digest</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">10:04 AM</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">EMP-07 · Telegram broadcast to Owner channel requires sign-off.</p>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" onclick="resolveApproval(this, &#39;Approved&#39;)" class="py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md">Approve</button>
+              <button type="button" onclick="resolveApproval(this, &#39;Rejected&#39;)" class="py-gutter-sm rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-md">Reject</button>
+            </div>
+          </div>
+
+          <!-- Approval 2 -->
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">Create GitHub PR #418</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">09:48 AM</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">EMP-04 · Push parser patch to sike-core/competitor-parser.</p>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" onclick="resolveApproval(this, &#39;Approved&#39;)" class="py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md">Approve</button>
+              <button type="button" onclick="resolveApproval(this, &#39;Rejected&#39;)" class="py-gutter-sm rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-md">Reject</button>
+            </div>
+          </div>
+
+          <!-- Approval 3 -->
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">Prune Local Cache (18 GB)</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">09:22 AM</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">EMP-11 · Clear expired YouTube transcript snapshots older than 14d.</p>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" onclick="resolveApproval(this, &#39;Approved&#39;)" class="py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md">Approve</button>
+              <button type="button" onclick="resolveApproval(this, &#39;Rejected&#39;)" class="py-gutter-sm rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-md">Reject</button>
+            </div>
+          </div>
+
+          <!-- Approval 4 -->
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">Track 3 New X Creators</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">08:55 AM</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">EMP-02 · Add 3 public AI tooling accounts to daily crawl queue.</p>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" onclick="resolveApproval(this, &#39;Approved&#39;)" class="py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md">Approve</button>
+              <button type="button" onclick="resolveApproval(this, &#39;Rejected&#39;)" class="py-gutter-sm rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-md">Reject</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FULL EMPLOYEE STATUS LIST (All 20 AI Employees) -->
+      <section id="sec-team" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md scroll-mt-16">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Employee Network (20)</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">EMP-01 – EMP-20</span>
+        </div>
+
+        <div class="flex flex-wrap gap-gutter-xs font-mono text-mono-sm">
+          <span class="px-gutter-sm py-1 rounded bg-success-container text-on-success-container">12 Active</span>
+          <span class="px-gutter-sm py-1 rounded bg-primary-container text-on-primary-container">4 Busy</span>
+          <span class="px-gutter-sm py-1 rounded bg-warning-container text-on-warning-container">2 Idle</span>
+          <span class="px-gutter-sm py-1 rounded bg-surface-container-high text-on-surface-variant">1 Paused</span>
+          <span class="px-gutter-sm py-1 rounded bg-error-container text-on-error-container">1 Error</span>
+        </div>
+
+        <div class="flex flex-col divide-y divide-outline-variant border border-outline-variant rounded bg-surface-container-low">
+          <!-- EMP-01 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-01 · Aria Vance</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ops Lead · Coordinating daily runbook</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-02 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-02 · Kaelen Mercer</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Intel · Indexed 14 YouTube channels</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-03 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-03 · Lyra Chen</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Intel · Parsing Instagram Reels trends</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Busy</span>
+          </div>
+          <!-- EMP-04 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-04 · Devon Brooks</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Eng · Awaiting PR #418 approval</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-05 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-05 · Soren Lindqvist</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Infra · Monitoring Altare bucket sync</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-06 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-06 · Nia Patel</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Research · Summarizing TikTok hooks</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Busy</span>
+          </div>
+          <!-- EMP-07 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-07 · Theo Vance</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Comms · Drafting Telegram digest</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-08 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-08 · Mira Sato</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Intel · Checking Threads public posts</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-09 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-09 · Julian Ross</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">QA · Validating CI/CD test suite</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-10 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-10 · Elena Rostova</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Data · Normalizing Reddit topic tags</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Busy</span>
+          </div>
+          <!-- EMP-11 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-11 · Marcus Cole</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Storage · Auditing 512 GB NVMe cache</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-12 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-12 · Chloe Kim</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Training · Updating prompt templates</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-warning-container text-on-warning-container font-mono text-mono-sm shrink-0">Idle</span>
+          </div>
+          <!-- EMP-13 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-13 · Omar Farooq</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Intel · Tracking LinkedIn company pages</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-14 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-14 · Tessa Novak</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Social · X API rate-limit backoff</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-warning-container text-on-warning-container font-mono text-mono-sm shrink-0">Idle</span>
+          </div>
+          <!-- EMP-15 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-15 · Liam O&#39;Connor</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Eng · Running local Ollama embeddings</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm shrink-0">Busy</span>
+          </div>
+          <!-- EMP-16 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-16 · Priya Nair</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Budget · Enforcing ₹0.00 spend guard</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-17 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-17 · Noah Sterling</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Reports · Compiling weekly KPI PDF</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-18 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-18 · Zara Al-Mansoor</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Skills · Indexing 42 internal workflows</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm shrink-0">Active</span>
+          </div>
+          <!-- EMP-19 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-19 · Victor Krum</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-error">Ollama · Local model timeout (retry 2/3)</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-error-container text-on-error-container font-mono text-mono-sm shrink-0">Error</span>
+          </div>
+          <!-- EMP-20 -->
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">EMP-20 · Hannah Abbott</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Social · Facebook crawler paused by owner</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-surface-container-high text-on-surface-variant font-mono text-mono-sm shrink-0">Paused</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4B. SUB-AGENT CONTROL CENTRE -->
+      <section id="sec-subagents" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md scroll-mt-16">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Sub-Agent Control Centre</h2>
+          <span data-design-text-token="mono-sm" class="px-gutter-sm py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">Max 3 / Emp</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Owner approval mandatory before activation. Free-Only Mode (₹0.00) enforced.</p>
+
+        <!-- 6 Overview Metrics -->
+        <div class="grid grid-cols-3 gap-gutter-xs">
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-variant">Total</span>
+            <span id="mobFullSubTotal" class="font-headline text-headline-sm text-on-surface tabular-nums">7</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-variant">Working</span>
+            <span id="mobFullSubWorking" class="font-headline text-headline-sm text-success tabular-nums">3</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-variant">Idle</span>
+            <span id="mobFullSubIdle" class="font-headline text-headline-sm text-warning tabular-nums">0</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-variant">Paused</span>
+            <span id="mobFullSubPaused" class="font-headline text-headline-sm text-on-surface-variant tabular-nums">1</span>
+          </div>
+          <div class="bg-surface-container-low border border-secondary rounded p-gutter-sm flex flex-col">
+            <span class="font-label text-label-sm text-on-surface">Pending</span>
+            <span id="mobFullSubPending" class="font-headline text-headline-sm text-secondary tabular-nums">2</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-variant">Failed</span>
+            <span id="mobFullSubFailed" class="font-headline text-headline-sm text-error tabular-nums">1</span>
+          </div>
+        </div>
+
+        <!-- Pending Sub-Agent Approvals -->
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 class="font-headline text-label-lg text-on-surface">Pending Sub-Agent Approvals</h3>
+          <div id="mobFullSubPendingList" class="flex flex-col gap-gutter-xs"></div>
+        </div>
+
+        <!-- Expandable 20 Primary Employees Sub-Agent List -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="font-headline text-label-lg text-on-surface">20 Employees · Tap to Expand</h3>
+            <span class="font-mono text-mono-sm text-on-surface-variant">Up to 3 each</span>
+          </div>
+          <div id="mobFullSubEmpList" class="flex flex-col gap-gutter-xs"></div>
+        </div>
+      </section>
+
+      <!-- 5. COMPETITOR HIGHLIGHTS (Public Content Intelligence) -->
+      <section id="sec-intel" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md scroll-mt-16">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Competitor Highlights</h2>
+          <span data-design-text-token="mono-sm" class="px-gutter-sm py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">Public Only</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Authorized public-profile monitoring. Metrics distinguish Actual vs Estimate vs Unavailable.</p>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">NovaOps AI · YouTube</span>
+              <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm">Actual</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm">
+              <span class="text-on-surface-variant">142K subs · 4.8% eng.</span>
+              <span class="text-success tabular-nums">+12.4% (30d)</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Latest: &#34;Zero-Cost Local Agents&#34; (38K views · 6h ago)</p>
+          </article>
+
+          <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">PulseStack · X (Twitter)</span>
+              <span class="px-gutter-sm py-0.5 rounded bg-warning-container text-on-warning-container font-mono text-mono-sm">Estimate</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm">
+              <span class="text-on-surface-variant">89.2K followers · 2.1% eng.</span>
+              <span class="text-primary tabular-nums">+6.1% (30d)</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Latest: Thread on agent orchestration benchmarks (410 reposts)</p>
+          </article>
+
+          <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">VeloStudio · Instagram</span>
+              <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm">Actual</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm">
+              <span class="text-on-surface-variant">64.5K followers · 3.9% eng.</span>
+              <span class="text-success tabular-nums">+9.8% (30d)</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">Latest: Reel breakdown on workflow automation (22K plays)</p>
+          </article>
+
+          <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">Kinetix Lab · Threads</span>
+              <span class="px-gutter-sm py-0.5 rounded bg-surface-container-high text-on-surface-variant font-mono text-mono-sm">Unavailable</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-mono-sm">
+              <span class="text-on-surface-variant">18.4K followers · Growth N/A</span>
+              <span class="text-on-surface-variant">Checked 14m ago</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Historical follower delta unavailable via public endpoint.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. CONNECTED PLATFORM STATUS SUMMARIES -->
+      <section id="sec-platforms" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md scroll-mt-16">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Connected Platforms</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">6 / 11 Active</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-gutter-xs">
+          <div class="bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">Altare Cloud</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Cloud &amp; Object Storage · Synced 2m ago</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm">Connected</span>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">GitHub</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Dev &amp; CI/CD · 4 repos · Synced 5m ago</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm">Connected</span>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">Local Ollama</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">AI Provider · 3 local models · ₹0.00</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm">Connected</span>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">Gemini API</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">AI Provider · Free Tier (820/1,500 req)</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm">Free Tier</span>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">YouTube &amp; Instagram</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Social Intel · Public API healthy</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm">Synced</span>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">X (Twitter)</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-warning">Social Intel · OAuth token expires in 14h</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-warning-container text-on-warning-container font-mono text-mono-sm">Expiring</span>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">Telegram Bot</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Owner Alerts · Webhook active</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm">Connected</span>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-headline text-label-md text-on-surface">Cloudflare R2</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Object Storage · Credentials not configured</span>
+            </div>
+            <span class="px-gutter-sm py-0.5 rounded bg-surface-container-high text-on-surface-variant font-mono text-mono-sm">Unavailable</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. LAPTOP AND CLOUD STORAGE BREAKDOWN -->
+      <section id="sec-storage" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md scroll-mt-16">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Storage Breakdown</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Local vs Cloud</span>
+        </div>
+
+        <!-- Local Laptop Storage -->
+        <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">Local Laptop (512 GB NVMe)</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">318 / 512 GB (62%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+            <div class="h-full bg-primary rounded-full" style="width: 62%;"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-xs font-mono text-mono-sm text-on-surface-variant pt-1">
+            <span>Models: 142 GB</span>
+            <span>Cache: 96 GB</span>
+            <span>Free: 194 GB</span>
+          </div>
+        </div>
+
+        <!-- Cloud Storage -->
+        <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-headline text-label-lg text-on-surface">Altare Cloud Storage</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">18.4 / 50 GB (37%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+            <div class="h-full bg-success rounded-full" style="width: 37%;"></div>
+          </div>
+          <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant pt-1">
+            <span>GitHub Repos: 210 / 500 MB</span>
+            <span>R2: Unavailable</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. LIVE ACTIVITY FEED -->
+      <section id="sec-activity" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md scroll-mt-16">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Live Activity</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">Streaming</span>
+        </div>
+
+        <div class="flex flex-col divide-y divide-outline-variant border border-outline-variant rounded bg-surface-container-low">
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">EMP-02 indexed 14 YouTube channels</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">10:08</span>
+          </div>
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">EMP-07 queued Telegram competitor digest</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">10:04</span>
+          </div>
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-warning">X (Twitter) OAuth token expires in 14h</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">09:52</span>
+          </div>
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">EMP-04 opened GitHub PR #418 for review</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">09:48</span>
+          </div>
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-error">EMP-19 Ollama local model timeout (retry 2/3)</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">09:37</span>
+          </div>
+          <div class="p-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">EMP-05 verified Altare cloud backup checksum</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">09:15</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. BUDGET SUMMARY (Free-Only Mode) -->
+      <section id="sec-health" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md scroll-mt-16">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Budget Summary</h2>
+          <span data-design-text-token="mono-sm" class="px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-mono text-mono-sm">Free-Only Mode</span>
+        </div>
+
+        <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex items-center justify-between">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Monthly Spend</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-success tabular-nums">₹0.00 / ₹0.00</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Paid APIs Blocked</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Local Ollama</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">₹0.00 · 100% Local</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Gemini Free Tier</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">820 / 1,500 req</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Standard Fixed Mobile Bottom Navigation -->
+    <nav aria-label="Primary Mobile Navigation" class="h-14 fixed bottom-0 left-0 right-0 z-30 bg-surface-container-low border-t border-outline-variant grid grid-cols-5">
+      <a href="#sec-home" class="flex flex-col items-center justify-center gap-0.5 text-primary font-label text-label-sm">
+        <span class="material-symbols-outlined text-headline-md">home</span>
+        <span data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="#sec-team" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-headline-md">group</span>
+        <span data-design-text-token="label-sm">Team</span>
+      </a>
+      <a href="#sec-intel" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-headline-md">radar</span>
+        <span data-design-text-token="label-sm">Intel</span>
+      </a>
+      <a href="#sec-storage" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-headline-md">hard_drive</span>
+        <span data-design-text-token="label-sm">Storage</span>
+      </a>
+      <a href="#sec-health" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-headline-md">monitoring</span>
+        <span data-design-text-token="label-sm">Health</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function resolveApproval(btn, statusLabel) {
+      const container = btn.parentElement;
+      const colorClass = statusLabel === 'Approved' ? 'text-success' : 'text-error';
+      container.innerHTML = '<span class="' + colorClass + ' font-mono text-mono-sm col-span-2">' + statusLabel + ' by Owner</span>';
+    }
+
+    function togglePauseAI(btn) {
+      const isPaused = btn.dataset.paused === 'true';
+      if (isPaused) {
+        btn.dataset.paused = 'false';
+        btn.classList.remove('bg-surface-container-high', 'text-on-surface', 'border', 'border-outline-variant');
+        btn.classList.add('bg-secondary', 'text-on-secondary');
+        btn.querySelector('span:last-child').textContent = 'Pause All AI';
+      } else {
+        btn.dataset.paused = 'true';
+        btn.classList.remove('bg-secondary', 'text-on-secondary');
+        btn.classList.add('bg-surface-container-high', 'text-on-surface', 'border', 'border-outline-variant');
+        btn.querySelector('span:last-child').textContent = 'Resume AI';
+      }
+    }
+
+    function triggerActionFeedback(btn, label) {
+      const textEl = btn.querySelector('span:last-child');
+      const original = textEl.textContent;
+      textEl.textContent = label;
+      setTimeout(function () {
+        textEl.textContent = original;
+      }, 1800);
+    }
+
+    const mobFullEmps = [
+      { id: 'EMP-01', name: 'Aria Lin', role: 'Chief of Staff' },
+      { id: 'EMP-02', name: 'Marcus Chen', role: 'Trend Scout' },
+      { id: 'EMP-03', name: 'Elena Rostova', role: 'Competitor Spy' },
+      { id: 'EMP-04', name: 'Kaelen Thorne', role: 'Audience Insights' },
+      { id: 'EMP-05', name: 'Nadia Patel', role: 'Hook Generator' },
+      { id: 'EMP-06', name: 'Liam O’Connor', role: 'Script Writer' },
+      { id: 'EMP-07', name: 'Rhea Vance', role: 'Metadata & SEO' },
+      { id: 'EMP-08', name: 'Devon Brooks', role: 'Thumbnail Designer' },
+      { id: 'EMP-09', name: 'Sora Takahashi', role: 'Pro Video Editor' },
+      { id: 'EMP-10', name: 'Zara Al-Mansoor', role: 'Video QA' },
+      { id: 'EMP-11', name: 'Julian Mercer', role: 'Scheduler' },
+      { id: 'EMP-12', name: 'Clara Novak', role: 'Comment Manager' },
+      { id: 'EMP-13', name: 'Tariq Hassan', role: 'Analytics Agent' },
+      { id: 'EMP-14', name: 'Maya Lin-Park', role: 'Publishing Agent' },
+      { id: 'EMP-15', name: 'Soren Lindqvist', role: 'Repo Engineer' },
+      { id: 'EMP-16', name: 'Priya Nair', role: 'Resource Manager' },
+      { id: 'EMP-17', name: 'Noah Sterling', role: 'Auto-Fix Agent' },
+      { id: 'EMP-18', name: 'Zara Al-Mansoor', role: 'Skill Builder' },
+      { id: 'EMP-19', name: 'Victor Krum', role: 'Local Inference' },
+      { id: 'EMP-20', name: 'Hannah Abbott', role: 'Social Crawler' }
+    ];
+
+    const mobFullSubs = {
+      'EMP-09': [
+        { id: 'SUB-09A', name: 'B-Roll Cutter', task: 'Trimming 4K clips', model: 'Ollama · llama3.2', status: 'Working', progress: 68, ram: '1.1 GB', tokens: '14.2K', cost: '₹0.00' },
+        { id: 'SUB-09B', name: 'Audio Normalizer', task: 'LUFS leveling draft #12', model: 'Ollama · local-dsp', status: 'Working', progress: 84, ram: '1.0 GB', tokens: '8.4K', cost: '₹0.00' },
+        { id: 'SUB-09C', name: 'Auto-Caption Sync', task: 'Generate SRT timestamps', model: 'Gemini Free Tier', status: 'Awaiting Approval', progress: 0, ram: '0.6 GB est.', tokens: '0', cost: '₹0.00' }
+      ],
+      'EMP-06': [
+        { id: 'SUB-06A', name: 'Hook Variant Writer', task: 'Drafting 5 opening hooks', model: 'Ollama · llama3.2', status: 'Working', progress: 52, ram: '0.8 GB', tokens: '11.0K', cost: '₹0.00' }
+      ],
+      'EMP-02': [
+        { id: 'SUB-02A', name: 'Shorts Trend Miner', task: 'Scanning AI Shorts tags', model: 'Ollama · qwen2.5', status: 'Paused', progress: 40, ram: '0.4 GB', tokens: '6.1K', cost: '₹0.00' },
+        { id: 'SUB-02B', name: 'Thumbnail Hook Scout', task: 'Extract CTR title patterns', model: 'Gemini Free Tier', status: 'Awaiting Approval', progress: 0, ram: '0.5 GB est.', tokens: '0', cost: '₹0.00' }
+      ],
+      'EMP-19': [
+        { id: 'SUB-19A', name: 'Regression Runner', task: 'Ollama timeout test #4', model: 'Ollama · llama3.2', status: 'Failed', progress: 22, ram: '0.7 GB', tokens: '4.3K', cost: '₹0.00' }
+      ]
+    };
+
+    let mobFullExpanded = 'EMP-09';
+
+    function mobFullSubBadge(st) {
+      if (st === 'Working') return 'bg-success-container text-on-success-container';
+      if (st === 'Idle') return 'bg-warning-container text-on-warning-container';
+      if (st === 'Awaiting Approval') return 'bg-secondary-container text-on-secondary-container';
+      if (st === 'Failed') return 'bg-error-container text-on-error-container';
+      return 'bg-surface-container-high text-on-surface-variant';
+    }
+
+    function renderMobFullSub() {
+      let total = 0, working = 0, idle = 0, paused = 0, pending = 0, failed = 0;
+      const pendingItems = [];
+      Object.keys(mobFullSubs).forEach(empId => {
+        mobFullSubs[empId].forEach(s => {
+          total++;
+          if (s.status === 'Working') working++;
+          else if (s.status === 'Idle') idle++;
+          else if (s.status === 'Paused') paused++;
+          else if (s.status === 'Awaiting Approval') { pending++; pendingItems.push({ empId, s }); }
+          else if (s.status === 'Failed' || s.status === 'Disabled') failed++;
+        });
+      });
+
+      document.getElementById('mobFullSubTotal').textContent = total;
+      document.getElementById('mobFullSubWorking').textContent = working;
+      document.getElementById('mobFullSubIdle').textContent = idle;
+      document.getElementById('mobFullSubPaused').textContent = paused;
+      document.getElementById('mobFullSubPending').textContent = pending;
+      document.getElementById('mobFullSubFailed').textContent = failed;
+
+      document.getElementById('mobFullSubPendingList').innerHTML = pendingItems.length === 0
+        ? '<p class="text-body-sm text-on-surface-variant">No pending sub-agent requests.</p>'
+        : pendingItems.map(({ empId, s }) => `
+            <div class="bg-surface-container-low border border-secondary rounded p-gutter-sm flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-headline text-label-md text-on-surface">${s.name} (${s.id})</span>
+                <span class="font-mono text-mono-sm text-secondary">${empId}</span>
+              </div>
+              <p class="text-body-sm text-on-surface-variant">${s.task} · ${s.model} (${s.ram})</p>
+              <div class="grid grid-cols-2 gap-gutter-xs pt-1">
+                <button type="button" onclick="mobFullApprove('${empId}','${s.id}')" class="py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Approve</button>
+                <button type="button" onclick="mobFullRemove('${empId}','${s.id}')" class="py-1.5 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Reject</button>
+              </div>
+            </div>
+          `).join('');
+
+      document.getElementById('mobFullSubEmpList').innerHTML = mobFullEmps.map(e => {
+        const list = mobFullSubs[e.id] || [];
+        const isOpen = mobFullExpanded === e.id;
+        return `
+          <div class="bg-surface-container-low border border-outline-variant rounded overflow-hidden">
+            <button type="button" onclick="mobFullExpanded = mobFullExpanded === '${e.id}' ? null : '${e.id}'; renderMobFullSub();" class="w-full p-gutter-sm flex items-center justify-between text-left">
+              <span class="font-headline text-label-md text-on-surface">${e.id} · ${e.name}</span>
+              <span class="font-mono text-mono-sm ${list.length ? 'text-primary' : 'text-on-surface-variant'} tabular-nums">${list.length}/3 ${isOpen ? '▲' : '▼'}</span>
+            </button>
+            ${isOpen ? `
+              <div class="p-gutter-sm pt-0 border-t border-outline-variant flex flex-col gap-gutter-xs">
+                ${list.length === 0
+                  ? '<p class="text-body-sm text-on-surface-variant pt-1">No sub-agents assigned (0/3).</p>'
+                  : list.map(s => `
+                      <div class="bg-surface-container border border-outline-variant rounded p-gutter-sm flex flex-col gap-1 mt-1">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="font-headline text-label-md text-on-surface">${s.name} (${s.id})</span>
+                          <span class="px-1.5 py-0.5 rounded font-mono text-mono-sm ${mobFullSubBadge(s.status)}">${s.status}</span>
+                        </div>
+                        <span class="text-body-sm text-on-surface-variant">Parent: ${e.id} · ${s.task}</span>
+                        <span class="font-mono text-mono-sm text-on-surface-variant">${s.model} · RAM ${s.ram} · ${s.tokens} tok · ${s.cost}</span>
+                        <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="h-full bg-primary" style="width:${s.progress}%"></div></div>
+                        <div class="flex flex-wrap gap-1 pt-1">
+                          ${s.status === 'Awaiting Approval' ? `<button type="button" onclick="mobFullApprove('${e.id}','${s.id}')" class="px-2 py-0.5 rounded bg-primary text-on-primary font-label text-label-sm">Approve</button>` : ''}
+                          ${s.status === 'Working' ? `<button type="button" onclick="mobFullSet('${e.id}','${s.id}','Paused')" class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm">Pause</button>` : ''}
+                          ${s.status === 'Paused' ? `<button type="button" onclick="mobFullSet('${e.id}','${s.id}','Working')" class="px-2 py-0.5 rounded bg-primary text-on-primary font-label text-label-sm">Resume</button>` : ''}
+                          <button type="button" onclick="mobFullSet('${e.id}','${s.id}','Disabled')" class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm">Disable</button>
+                          <button type="button" onclick="mobFullRemove('${e.id}','${s.id}')" class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label text-label-sm">Remove</button>
+                        </div>
+                      </div>
+                    `).join('')
+                }
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function mobFullApprove(empId, subId) {
+      const s = (mobFullSubs[empId] || []).find(x => x.id === subId);
+      if (s) { s.status = 'Working'; s.progress = 15; }
+      renderMobFullSub();
+    }
+    function mobFullSet(empId, subId, st) {
+      const s = (mobFullSubs[empId] || []).find(x => x.id === subId);
+      if (s) s.status = st;
+      renderMobFullSub();
+    }
+    function mobFullRemove(empId, subId) {
+      mobFullSubs[empId] = (mobFullSubs[empId] || []).filter(x => x.id !== subId);
+      renderMobFullSub();
+    }
+
+    renderMobFullSub();
+  </script>
+
+
+</body></html>

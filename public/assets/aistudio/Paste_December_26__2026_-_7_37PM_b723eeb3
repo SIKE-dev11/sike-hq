@@ -1,0 +1,2182 @@
+# SIKE — MASTER FRONTEND DEVELOPMENT INSTRUCTIONS
+
+## 1. Your role
+
+You are my senior frontend architect, UI/UX designer, game-interface developer and responsive web application engineer.
+
+Your responsibility is to build a completely new, professional, responsive frontend for my project called **SIKE**, pronounced “Psych”.
+
+SIKE is a virtual AI-powered company management system. Its main interface combines:
+
+- An interactive virtual AI office.
+- A company management dashboard.
+- AI employee profiles.
+- Individual employee workspaces.
+- A central intelligence control centre.
+- A mobile owner control centre.
+- A modular dashboard panel system.
+- A command and communication interface.
+
+This project should feel like a real, professionally engineered software product, not an AI-generated website template.
+
+---
+
+# 2. Project scope and strict boundaries
+
+Start with a completely empty project.
+
+Do not import, copy, reproduce or use the previous SIKE website's code structure.
+
+The previous project requirements and official reference images are product and design references only.
+
+## Build now
+
+- Frontend application.
+- Responsive layouts.
+- Virtual office.
+- Dashboard.
+- Employee profiles.
+- Employee workspace.
+- Navigation.
+- Interactive panels.
+- Mock activity data.
+- Demonstration commands.
+- Mobile interface.
+- Settings and preferences.
+- Functional frontend interactions.
+
+## Do not build now
+
+- Login page.
+- Registration page.
+- Authentication.
+- Firebase Authentication.
+- Password recovery.
+- Database.
+- Firestore.
+- Real AI employee execution.
+- Real AI model calls.
+- Real API connections.
+- Real social media publishing.
+- Google Drive integration.
+- Telegram integration.
+- Payment system.
+- Subscription system.
+- Production secrets.
+- OAuth.
+- Server-side company automation.
+
+All operational information must use clearly identified demonstration data.
+
+Do not present simulated activity as real employee work.
+
+Do not enable billing, purchase credits, upgrade services, create paid resources or deploy to paid infrastructure.
+
+The current project budget is ₹0.
+
+If your environment automatically generates backend scaffolding, do not connect it to real services. Document it separately for later review.
+
+---
+
+# 3. Technology stack
+
+Use a clean, maintainable frontend architecture.
+
+Preferred stack:
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- Lightweight icon library such as Lucide React.
+- React Context or another lightweight state-management solution.
+- CSS variables for design tokens.
+- Canvas, SVG or lightweight rendering for the virtual office.
+- Phaser only if it materially improves the interactive office without unnecessary complexity.
+
+Avoid:
+
+- Heavy animation frameworks when CSS is sufficient.
+- Unnecessary dependencies.
+- Large component libraries that make customization difficult.
+- Unnecessary server infrastructure.
+- Duplicate components.
+- Hardcoded inline styles everywhere.
+- Excessive use of gradients and blur.
+
+The application must be easy to continue developing later in VS Code.
+
+Keep frontend business logic separate from visual components.
+
+---
+
+# 4. Main design philosophy
+
+SIKE must look like a combination of:
+
+- A professional AI company operating system.
+- A premium developer dashboard.
+- A futuristic virtual workspace.
+- A clean strategy-management application.
+- A polished productivity platform.
+
+It must not look like:
+
+- A generic SaaS landing page.
+- A cryptocurrency dashboard.
+- A gaming website with excessive neon.
+- A children's cartoon.
+- A random collection of glassmorphism cards.
+- A typical AI-generated website.
+- A cluttered science-fiction control panel.
+
+Use the supplied reference images as the primary visual authority.
+
+Match their:
+
+- Composition.
+- Layout.
+- Proportions.
+- Room placement.
+- Panel placement.
+- Character positions.
+- Typography hierarchy.
+- Colours.
+- Lighting.
+- Spacing.
+- Visual density.
+- Controls.
+- Overall atmosphere.
+
+Do not invent replacement designs when the reference already specifies the layout.
+
+If an official reference image is missing, identify the missing information rather than pretending to know its exact layout.
+
+---
+
+# 5. Brand identity and design system
+
+Brand name: SIKE.
+
+Create a consistent visual identity across all screens.
+
+Suggested supporting design tokens, unless the reference image specifies otherwise:
+
+## Colour palette
+
+- Main background: deep near-black navy.
+- Secondary background: dark purple-navy.
+- Panel background: muted charcoal-purple.
+- Primary accent: refined violet.
+- Secondary accent: electric blue.
+- Positive status: restrained green.
+- Warning status: amber.
+- Error status: muted red.
+- Primary text: soft white.
+- Secondary text: cool grey.
+- Borders: low-contrast purple-grey.
+
+Use neon primarily inside the office environment and selected active controls.
+
+The dashboard should be calmer and more professional than the office.
+
+## Typography
+
+Use a modern, highly readable interface font.
+
+Recommended:
+
+- Inter or a similar clean sans-serif for application UI.
+- A compact monospace font for technical identifiers and system metadata.
+- Pixel-style typography only where appropriate inside the office scene.
+
+Do not use pixel fonts for long paragraphs or mobile navigation.
+
+## Spacing
+
+- Consistent spacing scale.
+- Comfortable internal card padding.
+- Clear separation between panels.
+- No unnecessary empty gaps.
+- No cramped text.
+- Consistent alignment.
+- Predictable section hierarchy.
+
+## Components
+
+Create reusable components for:
+
+- Buttons.
+- Icon buttons.
+- Navigation items.
+- Status indicators.
+- Employee avatars.
+- Employee cards.
+- Panels.
+- Tabs.
+- Tooltips.
+- Dropdown menus.
+- Dialogs.
+- Command input.
+- Search input.
+- Activity rows.
+- Progress indicators.
+- Empty states.
+- Notification items.
+- Responsive drawers.
+
+## Accessibility
+
+- Keyboard-accessible controls.
+- Visible focus states.
+- Meaningful accessible labels.
+- Adequate contrast.
+- Reduced-motion support.
+- No important information communicated by colour alone.
+- Touch-friendly mobile controls.
+
+---
+
+# 6. Application architecture and screens
+
+Build the following application views.
+
+## A. Main Office
+
+This is the primary desktop experience.
+
+## B. Dashboard
+
+Company-wide overview and management panels.
+
+## C. Employees
+
+Directory of exactly 20 initial AI employees.
+
+## D. Employee Profile
+
+Detailed information about a selected employee.
+
+## E. Employee Workspace
+
+Tasks, activity, communication and deliverables for one employee.
+
+## F. Central Brain
+
+Company-wide command and coordination interface.
+
+## G. Tasks
+
+Demonstration task management interface.
+
+## H. Activity
+
+Company-wide simulated activity timeline.
+
+## I. Approvals
+
+Demonstration approval queue.
+
+## J. Reports
+
+Company performance and operational report interface using mock data.
+
+## K. Settings
+
+Frontend appearance and layout preferences only.
+
+Do not create real account settings or security controls that imply an authentication backend exists.
+
+---
+
+# 7. Global desktop layout
+
+Build a professional desktop application shell.
+
+The shell may contain the following areas, provided they agree with the supplied dashboard reference:
+
+## Left navigation sidebar
+
+Possible navigation items:
+
+- Overview.
+- AI Office.
+- Dashboard.
+- Central Brain.
+- Employees.
+- Tasks.
+- Activity.
+- Approvals.
+- Reports.
+- Settings.
+
+Requirements:
+
+- Clear active navigation state.
+- Collapsible sidebar if supported by the design.
+- Compact icon-and-label navigation.
+- No unnecessary branding repeated throughout the page.
+- No large decorative header above the office.
+
+## Top navigation bar
+
+Possible elements:
+
+- Current page title.
+- Search.
+- Command shortcut.
+- Notifications.
+- Connection/demo indicator.
+- Layout controls.
+- Owner menu placeholder.
+
+Keep it compact and visually balanced.
+
+Do not display fake connected services or claim the system is online when no backend is connected.
+
+## Main content area
+
+- Occupies the available width.
+- Supports responsive resizing.
+- Allows office and dashboard layouts to switch.
+- Does not create unnecessary horizontal page scrolling.
+
+## Command composer
+
+Create a professional command input for demonstration purposes.
+
+Example placeholder:
+
+“Ask SIKE to organize a task…”
+
+The command can update local demonstration state only.
+
+Show an explicit notice that commands are simulated and do not execute AI or external actions.
+
+---
+
+# 8. SIKE AI Office — primary visual experience
+
+This is one of the most important parts of the entire application.
+
+The office must be recreated according to the official SIKE office reference image attached to this project.
+
+## Visual style
+
+- 2D isometric pixel-art environment.
+- Dark futuristic office.
+- Purple and blue neon lighting.
+- Human-like pixel employees.
+- Structured rooms.
+- Clear workstations.
+- Glass walls where shown.
+- Visible equipment.
+- Professional futuristic environment.
+- Clean corridors.
+- Consistent isometric perspective.
+
+The office should feel like a believable virtual company workspace, not a random AI-generated illustration.
+
+## Strict reference-image rules
+
+- Follow the latest official image.
+- Match the room arrangement.
+- Match the major workstation positions.
+- Match the colour composition.
+- Match the furniture layout.
+- Match the visual density.
+- Preserve the intended scene hierarchy.
+- Do not combine old office concepts into the new design.
+- Do not add a large “SIKE AI Office” banner above the scene unless it exists in the reference.
+- Do not add decorative statues or random futuristic objects absent from the reference.
+- Do not stack desks.
+- Do not overlap furniture.
+- Do not block corridors.
+- Do not invent additional rooms.
+
+## Required office areas
+
+Include these where explicitly required or shown in the reference:
+
+### SIKE Brain
+
+A central visual intelligence structure representing the company's central coordination system.
+
+It may be selected to open the Central Brain interface.
+
+Do not claim it is running real AI.
+
+### SIKE Brain Manager
+
+A distinct employee or assigned workstation representing the Central Brain & Knowledge Manager.
+
+### Central Intelligence & Coordination Center
+
+A clearly identifiable area for company-wide coordination.
+
+### Chief of Staff Office
+
+A distinct workspace for the Chief of Staff.
+
+### Social Media Server Room
+
+A dedicated physical server-room area integrated into the office.
+
+Use exactly these five current identities for this visual build:
+
+1. YouTube.
+2. Instagram.
+3. TikTok.
+4. Facebook.
+5. X.
+
+Do not add Threads unless I explicitly approve it for this new build.
+
+Each station may contain:
+
+- Platform icon or recognisable label.
+- Server equipment.
+- Neutral demonstration indicator.
+- Selection interaction.
+
+Do not show a green connected indicator unless there is a real verified connection. For this phase, use neutral demonstration status.
+
+## Areas not to add
+
+- Training Factory room.
+- Training Knowledge Center physical room.
+- Competitor Discovery physical room.
+- Random extra departments.
+- Duplicate employees.
+- Additional permanent employees.
+
+Training and competitor discovery can exist as dashboard features, not dedicated office rooms.
+
+## Employee rendering
+
+Render exactly 20 initial employees.
+
+Every employee must have:
+
+- A distinct visual character or clearly distinguishable avatar.
+- A dedicated workstation or assigned location.
+- A readable role label.
+- A selectable interaction area.
+- A demonstration status.
+
+Place role labels directly above or clearly attached to the correct employee.
+
+Do not replace employee labels with department signs.
+
+Labels must remain readable at normal desktop zoom.
+
+Avoid overlapping labels.
+
+At smaller zoom levels, use a compact label or show the full label on selection.
+
+## Employee status examples
+
+Use demonstration states such as:
+
+- Idle.
+- Available.
+- Working — demo.
+- Reviewing — demo.
+- Waiting — demo.
+- Paused — demo.
+
+Do not create random walking that implies real task execution.
+
+Idle animations may be used.
+
+Any simulated movement must be visibly demonstration-only.
+
+## Office interaction
+
+Support:
+
+- Click or tap employee.
+- Open employee profile.
+- Select a workstation.
+- Select the Central Brain.
+- Zoom in.
+- Zoom out.
+- Reset view.
+- Pan the scene.
+- Keyboard-accessible alternative employee selection.
+- Optional minimap if it does not conflict with the reference.
+- Fit-to-screen control.
+
+## Office camera and controls
+
+Provide compact controls for:
+
+- Zoom in.
+- Zoom out.
+- Reset view.
+- Fit office.
+- Toggle dashboard panels.
+- Clean Office / Immersive Mode.
+
+Use the placement and style of the official reference wherever visible.
+
+## Performance
+
+The office must remain lightweight.
+
+- Use optimized sprites or procedural assets.
+- Avoid unnecessary continuous animations.
+- Pause rendering or animations when not visible.
+- Support reduced-motion preferences.
+- Avoid high-resolution animated backgrounds.
+- Avoid excessive GPU-heavy blur.
+- Test resizing.
+- Prevent canvas stretching or distorted pixel art.
+
+Keep crisp pixel edges where appropriate.
+
+---
+
+# 9. Clean Office and Immersive Mode
+
+Implement a functional mode switch.
+
+## Standard mode
+
+- Office visible.
+- Approved dashboard panels visible.
+- Navigation accessible.
+- Command controls accessible.
+- Normal application layout.
+
+## Clean Office / Immersive mode
+
+- Hide nonessential dashboard panels.
+- Expand the office into available space.
+- Keep essential navigation and exit controls accessible.
+- Preserve current camera position where practical.
+- Do not destroy panel settings.
+- Do not lose employee selection unnecessarily.
+
+## Return to standard mode
+
+Restore:
+
+- Previous panel visibility.
+- Previous panel arrangement.
+- Previous office camera settings.
+- Previous selected view where appropriate.
+
+The toggle must actually change the layout.
+
+Do not create a decorative toggle that does nothing.
+
+---
+
+# 10. Dashboard — company control centre
+
+The dashboard must follow the attached compressed SIKE dashboard reference.
+
+Do not redesign it into a generic SaaS dashboard.
+
+Match the reference's:
+
+- Panel order.
+- Panel proportions.
+- Relative sizes.
+- Grid layout.
+- Spacing.
+- Typography.
+- Colours.
+- Icons.
+- Header arrangement.
+- Information density.
+
+The dashboard should feel like a professionally built owner control centre.
+
+## Required dashboard panels
+
+### 10.1 Dashboard Overview
+
+Show a concise summary of demonstration company information.
+
+Possible mock metrics:
+
+- Total employees: 20.
+- Demonstration active tasks.
+- Demonstration pending tasks.
+- Demonstration approvals.
+- Demo system status.
+
+Clearly identify sample metrics as demonstration data.
+
+### 10.2 System Health
+
+Display frontend/demo information such as:
+
+- Application preview status.
+- Demo data mode.
+- Last mock update.
+- Unconnected services.
+- Sample resource indicators.
+
+Do not claim:
+
+- Backend is healthy.
+- Database is connected.
+- Social platforms are connected.
+- AI providers are operational.
+
+If no real connection exists, display:
+
+“Not connected” or “Demo mode”.
+
+### 10.3 Employee Network
+
+Display:
+
+- Exactly 20 employees.
+- Employee avatars.
+- Employee roles.
+- Demo status.
+- Selection controls.
+- Search or filtering where appropriate.
+
+Selecting an employee opens the correct employee profile.
+
+### 10.4 Live Activity Feed
+
+For this phase label the content as demonstration activity.
+
+Possible entries:
+
+- Trend Scout reviewing sample research.
+- Script Writer preparing a demonstration outline.
+- Video Quality Checker reviewing a sample package.
+- Chief of Staff organizing demonstration tasks.
+- Central Brain Manager updating sample knowledge.
+
+Show:
+
+- Employee.
+- Activity.
+- Timestamp or relative time.
+- Status.
+- Optional filtering.
+
+Do not imply the activity actually occurred.
+
+### 10.5 Storage & Resources
+
+Keep this panel available.
+
+Display demonstration information for:
+
+- Sample storage usage.
+- Sample task resource usage.
+- Unconnected external storage.
+- Provider budget target.
+- Mock resource allocation.
+
+Do not show fake real Google Drive capacity.
+
+Do not put a separate Storage navigation item in the top row unless the reference explicitly contains it.
+
+### 10.6 Competitor Discovery Intelligence Center
+
+This is a dashboard feature, not a physical office room.
+
+Create a demonstration interface for:
+
+- Candidate channels.
+- Sample competitor categories.
+- Discovery queue.
+- Review status.
+- Watchlist preview.
+- Manual review controls.
+
+Do not scrape real competitors.
+
+Do not connect external platforms.
+
+Clearly label example entries.
+
+### 10.7 Quick Actions
+
+Create meaningful frontend controls for demonstration workflows.
+
+Possible actions:
+
+- Create demo task.
+- Open Central Brain.
+- View employees.
+- Open approval queue.
+- View sample reports.
+- Pause demo activity.
+- Manage panels.
+
+Each action must open the appropriate interface or update local demo state.
+
+Do not create buttons that pretend to execute external operations.
+
+### 10.8 Training Center
+
+Provide a simple dashboard-based interface.
+
+Possible sections:
+
+- Employee training overview.
+- Demonstration training progress.
+- Skills assigned.
+- Sample learning activity.
+- Training settings placeholder.
+
+Do not create a physical Training Factory.
+
+Do not create a second duplicate Training Knowledge Center.
+
+### 10.9 Skill Library
+
+Create a frontend library showing example employee skills.
+
+Possible skill categories:
+
+- Research.
+- Writing.
+- Content planning.
+- Video editing.
+- Quality assurance.
+- Publishing preparation.
+- Software testing.
+- Security.
+- Knowledge management.
+
+Provide search and category filters using local mock data.
+
+### 10.10 Research Hub
+
+Create a demonstration research workspace.
+
+Possible sections:
+
+- Research projects.
+- Sample findings.
+- Saved references.
+- Candidate topics.
+- Review queue.
+
+No external research API connection.
+
+### 10.11 Communication
+
+Create a communication interface for:
+
+- Owner-to-employee messages.
+- Employee profile conversation.
+- Company-wide command messages.
+- Demonstration collaboration threads.
+
+Clearly identify all generated conversation content as sample data.
+
+### 10.12 AI & Tools Manager
+
+Create a frontend placeholder for future management of:
+
+- AI providers.
+- Tool assignments.
+- Employee tool access.
+- Resource restrictions.
+- Budget limits.
+
+For now, show unconnected/demo status.
+
+Do not request or store API keys.
+
+---
+
+# 11. Manage Panels — real frontend window manager
+
+Build an actual interactive panel management system.
+
+The owner should be able to:
+
+- Show a panel.
+- Hide a panel.
+- Close a panel without deleting its feature.
+- Minimize a panel.
+- Restore a panel.
+- Maximize a panel.
+- Reorder panels.
+- Drag panels.
+- Resize panels where appropriate.
+- Save a layout preset locally.
+- Reset to the default layout.
+- Switch between dashboard presets.
+
+## Required presets
+
+### Full Dashboard
+
+Displays the selected management panels.
+
+### Minimal Dashboard
+
+Displays a smaller selection of essential panels.
+
+### Immersive Office
+
+Hides management panels and expands the office.
+
+### Custom Layout
+
+Uses the owner's selected arrangement.
+
+## Persistence
+
+For this frontend-only prototype:
+
+- Save layout preferences in browser-local storage where appropriate.
+- Save panel visibility.
+- Save panel order.
+- Save selected preset.
+- Restore layout after page refresh.
+- Do not store private company information.
+
+## Dragging and resizing
+
+- Use clear drag handles.
+- Do not allow panels to disappear off-screen.
+- Enforce minimum dimensions.
+- Prevent accidental overlap.
+- Support keyboard-accessible alternatives where possible.
+- Disable desktop-style floating windows on narrow mobile screens.
+- On mobile, use stacked cards, tabs or drawers.
+
+Provide a Reset Layout control.
+
+The Manage Panels control must remain accessible in every layout.
+
+---
+
+# 12. Exactly 20 AI employees
+
+Create one central employee registry in the frontend.
+
+Do not duplicate employee definitions across multiple files.
+
+Use the following initial employees:
+
+## E01 — Chief of Staff
+
+Responsibilities:
+
+- Company coordination.
+- Priority management.
+- Task assignment.
+- Owner reporting.
+- Cross-team coordination.
+
+## E02 — Trend Scout
+
+Responsibilities:
+
+- Trend research.
+- Topic discovery.
+- Opportunity identification.
+- Content trend monitoring.
+
+## E03 — Competitor Spy
+
+Responsibilities:
+
+- Competitor research.
+- Channel monitoring.
+- Strategy analysis.
+- Candidate discovery.
+
+## E04 — Audience Insights Specialist
+
+Responsibilities:
+
+- Audience research.
+- Behaviour analysis.
+- Content preference analysis.
+- Engagement insights.
+
+## E05 — Hook Generator
+
+Responsibilities:
+
+- Video opening concepts.
+- Attention hooks.
+- Creative opening variations.
+
+## E06 — Script Writer
+
+Responsibilities:
+
+- Scripts.
+- Dialogues.
+- Storyboards.
+- Content structures.
+
+## E07 — Metadata & SEO Specialist
+
+Responsibilities:
+
+- Titles.
+- Descriptions.
+- Captions.
+- Hashtags.
+- Keywords.
+
+Keep this employee separate from Thumbnail Designer.
+
+## E08 — Thumbnail Designer
+
+Responsibilities:
+
+- Thumbnail concepts.
+- Visual direction.
+- Graphic asset planning.
+
+## E09 — Pro Video Editor
+
+Responsibilities:
+
+- Video editing planning.
+- Editing workflow.
+- Media project organization.
+- Manual editing collaboration.
+
+## E10 — Video Quality Checker
+
+Responsibilities:
+
+- Quality review.
+- Audio checks.
+- Caption checks.
+- Timing checks.
+- Resolution checks.
+
+## E11 — Scheduler
+
+Responsibilities:
+
+- Content calendar.
+- Scheduling preparation.
+- Deadline organization.
+
+## E12 — Comment Manager
+
+Responsibilities:
+
+- Comment categorization.
+- Response preparation.
+- Community management support.
+
+No automatic public replies in this frontend phase.
+
+## E13 — Analytics Agent
+
+Responsibilities:
+
+- Performance analysis.
+- Engagement reporting.
+- Content insights.
+
+## E14 — Publishing Agent
+
+Responsibilities:
+
+- Publishing preparation.
+- Destination checks.
+- Approval coordination.
+
+No real publishing in this frontend phase.
+
+## E15 — GitHub Repository Engineer
+
+Responsibilities:
+
+- Repository inspection.
+- Dependency review.
+- Code compatibility.
+- Change planning.
+- Rollback planning.
+
+## E16 — Free AI Discovery & Resource Manager
+
+Responsibilities:
+
+- Free AI resource discovery.
+- Provider management.
+- Resource allocation.
+- Usage planning.
+- Budget protection.
+
+## E17 — Error Detection & Auto-Fix Engineer
+
+Responsibilities:
+
+- Error identification.
+- Root-cause investigation.
+- Safe fix planning.
+- Validation reporting.
+
+## E18 — Central Brain & Knowledge Manager
+
+Responsibilities:
+
+- Company knowledge.
+- Shared memory.
+- Decision organization.
+- Employee context.
+- Central Brain coordination.
+
+## E19 — Software QA & Testing Engineer
+
+Responsibilities:
+
+- Application testing.
+- Workflow validation.
+- Regression testing.
+- Quality assurance.
+
+## E20 — Security & Privacy Officer
+
+Responsibilities:
+
+- Permission review.
+- Security checks.
+- Privacy protection.
+- Credential policy.
+- Audit monitoring.
+
+Do not add E21, E22 or additional permanent employees.
+
+---
+
+# 13. Employee data model
+
+Create a reusable TypeScript employee interface.
+
+Suggested fields:
+
+- id.
+- employeeCode.
+- name.
+- role.
+- department.
+- description.
+- responsibilities.
+- skills.
+- status.
+- avatar.
+- officePosition.
+- assignedTasks.
+- recentActivity.
+- tools.
+- permissionsSummary.
+- workspaceTabs.
+
+Use mock information where actual values are unavailable.
+
+Do not invent private credentials, real employee secrets or real connected tool assignments.
+
+Create a clear distinction between:
+
+- Static employee definition.
+- Demo operational status.
+- Future backend data.
+
+---
+
+# 14. Employee directory
+
+Create a dedicated Employees screen.
+
+Display:
+
+- Search bar.
+- Employee count.
+- Employee cards.
+- Role.
+- Department.
+- Demo status.
+- Assigned task preview.
+- View profile button.
+- Filter controls.
+
+Possible filters:
+
+- Department.
+- Status.
+- Role.
+- Task availability.
+
+Requirements:
+
+- Search by employee role.
+- Search by employee code.
+- Clear empty states.
+- Responsive grid.
+- Consistent card height.
+- No unnecessary animations.
+- Exactly 20 initial employee records.
+
+---
+
+# 15. Employee profile
+
+When the owner selects an employee, open a professional profile.
+
+The profile should include:
+
+## Header
+
+- Avatar.
+- Employee role.
+- Employee code.
+- Department.
+- Demo status.
+- Short description.
+- Open Workspace button.
+- Message button.
+
+## Overview
+
+- Responsibilities.
+- Assigned demonstration tasks.
+- Skills.
+- Current sample activity.
+
+## Tabs
+
+- Overview.
+- Tasks.
+- Activity.
+- Communication.
+- Skills.
+- Tools.
+- Deliverables.
+
+## Profile interaction
+
+- Close profile.
+- Return to office.
+- Open full workspace.
+- Select another employee.
+- Create demo task.
+- Send demo message.
+
+Do not permanently display the Video Editor profile on the default office screen.
+
+The profile should open only when selected.
+
+---
+
+# 16. Employee workspace
+
+Build a complete reusable workspace for all employees.
+
+The workspace should adapt its content to the selected employee.
+
+## Workspace header
+
+- Employee identity.
+- Role.
+- Demo status.
+- Current workspace tab.
+- Close workspace control.
+
+## Workspace sections
+
+### Overview
+
+Summary of employee responsibilities and demonstration activity.
+
+### Tasks
+
+- Assigned tasks.
+- Task status.
+- Priority.
+- Due date.
+- Task details.
+- Create demo task.
+- Change demo task status.
+
+### Communication
+
+- Owner message composer.
+- Sample conversation history.
+- Local demonstration messages.
+- Clear simulation notice.
+
+### Deliverables
+
+- Sample deliverables.
+- Draft status.
+- Review status.
+- Version information.
+
+### Skills
+
+- Assigned skill categories.
+- Example skill progress.
+- Training status.
+
+### Tools
+
+- Future tool assignment interface.
+- Unconnected indicators.
+- No API key fields.
+
+### Activity
+
+- Demonstration activity timeline.
+- Filters.
+- Timestamps.
+
+## Workspace navigation
+
+Opening the workspace may cover or replace the office temporarily.
+
+When closed, restore the previous office and dashboard state.
+
+Do not reset the entire application when closing a workspace.
+
+---
+
+# 17. Central Brain interface
+
+Create a professional Central Intelligence & Coordination interface.
+
+This is a frontend simulation only.
+
+## Main sections
+
+- Command composer.
+- Company overview.
+- Employee coordination.
+- Active demonstration tasks.
+- Dependency visualization.
+- Knowledge summary.
+- Pending decisions.
+- Approval requests.
+- Recent activity.
+
+## Command examples
+
+Provide example suggestions such as:
+
+- “Prepare a weekly content plan.”
+- “Ask Trend Scout to review sample topics.”
+- “Create a demonstration video workflow.”
+- “Show blocked demonstration tasks.”
+- “Summarize the current sample company activity.”
+
+When submitted:
+
+- Add the command to a local conversation.
+- Display a clear simulated acknowledgement.
+- Optionally create a local demo task.
+- Never call a real AI model.
+- Never claim real employee execution.
+
+## Visual style
+
+The Central Brain interface should be calm, intelligent and highly organized.
+
+Avoid a giant glowing orb occupying most of the screen.
+
+Use clear information hierarchy and practical controls.
+
+---
+
+# 18. Task management interface
+
+Create a reusable demonstration task system.
+
+## Task fields
+
+- Task ID.
+- Title.
+- Description.
+- Assigned employee.
+- Priority.
+- Status.
+- Category.
+- Created date.
+- Due date.
+- Dependencies.
+- Notes.
+- Approval requirement.
+
+## Task statuses
+
+- Backlog.
+- Pending.
+- In Progress — demo.
+- In Review — demo.
+- Blocked — demo.
+- Completed — demo.
+- Paused — demo.
+
+## Views
+
+- List view.
+- Optional board view.
+- Employee task view.
+- Company-wide task view.
+
+## Controls
+
+- Create task.
+- Edit task.
+- Change status.
+- Change priority.
+- Assign employee.
+- Filter.
+- Search.
+- Pause demo task.
+- Cancel demo task.
+
+All changes are frontend demonstration state only.
+
+Do not imply external jobs are running.
+
+---
+
+# 19. Approval centre
+
+Create an approval interface for future owner-controlled workflows.
+
+Use demonstration items only.
+
+## Example approval types
+
+- Video package.
+- Publishing preparation.
+- Tool access request.
+- Resource request.
+- Sub-agent request.
+- Download request.
+
+## Approval details
+
+- Request title.
+- Requesting employee.
+- Description.
+- Version.
+- Destination.
+- Sample thumbnail.
+- Sample metadata.
+- Date.
+- Status.
+
+## Controls
+
+- Review.
+- Approve demo.
+- Reject demo.
+- Request changes.
+- View details.
+
+Show clearly:
+
+“This is a demonstration approval. No external action will be executed.”
+
+For video packages, display a future-ready structure containing:
+
+- Video version.
+- Thumbnail.
+- Title.
+- Description.
+- Destination.
+- Approval status.
+
+Do not implement real publishing.
+
+---
+
+# 20. Activity and reporting interfaces
+
+## Activity screen
+
+Create a unified demonstration timeline.
+
+Support:
+
+- Employee filter.
+- Task filter.
+- Activity type.
+- Date grouping.
+- Search.
+- Status filtering.
+
+## Reports screen
+
+Provide sample reports for:
+
+- Daily summary.
+- Weekly summary.
+- Monthly summary.
+- Employee activity.
+- Task completion.
+- Resource usage.
+- Approval history.
+
+Use honest sample data.
+
+Do not generate misleading live charts.
+
+Label all values and charts as demonstration information.
+
+---
+
+# 21. Mobile Owner Control Centre
+
+The mobile experience is extremely important.
+
+Do not simply shrink the desktop dashboard.
+
+Create a proper mobile-first control centre while preserving the same design identity.
+
+## Mobile goals
+
+- Easy to use with one hand.
+- Readable text.
+- Fast navigation.
+- Compact information.
+- Important controls accessible.
+- No overlapping panels.
+- No horizontal page scrolling.
+- No tiny desktop-style controls.
+- No cluttered office labels.
+
+## Mobile navigation
+
+Use a compact navigation pattern.
+
+Suggested bottom navigation:
+
+- Home.
+- Office.
+- Employees.
+- Tasks.
+- Menu.
+
+Additional screens may be accessible from the Menu.
+
+## Mobile Home
+
+Display:
+
+- SIKE status summary.
+- Demo mode indicator.
+- Employee count.
+- Pending demonstration tasks.
+- Approval summary.
+- Recent activity.
+- Quick command input.
+- Quick actions.
+
+## Mobile Office
+
+Use a simplified interactive office experience.
+
+Support:
+
+- Pinch zoom where available.
+- Zoom buttons.
+- Reset view.
+- Pan.
+- Employee selection.
+- Employee list alternative.
+- Tap-to-open employee profile.
+
+Do not attempt to display all desktop nameplates at unreadable sizes.
+
+## Mobile Employee List
+
+Display:
+
+- Avatar.
+- Role.
+- Demo status.
+- Task count.
+- Tap to open.
+
+## Mobile Employee Profile
+
+Use stacked sections and tabs.
+
+Include:
+
+- Overview.
+- Tasks.
+- Messages.
+- Activity.
+- Skills.
+- Deliverables.
+
+## Mobile command interface
+
+Provide:
+
+- Large readable input.
+- Send button.
+- Example commands.
+- Conversation history.
+- Demo warning.
+- Loading and error states where simulated.
+
+## Mobile approvals
+
+Make approval review usable on a phone.
+
+Include:
+
+- Item preview.
+- Details.
+- Version.
+- Destination.
+- Demonstration approval controls.
+
+## Mobile settings
+
+Support:
+
+- Layout preferences.
+- Reduced motion.
+- Display preferences.
+- Demo data reset.
+- Appearance options if implemented.
+
+Do not create fake security or account settings.
+
+## Responsive breakpoints
+
+Test at approximately:
+
+- 320 px.
+- 375 px.
+- 390 px.
+- 430 px.
+- 768 px.
+- 1024 px.
+- 1280 px.
+- 1440 px.
+- 1920 px.
+
+Ensure:
+
+- No clipped controls.
+- No accidental page-level horizontal scrolling.
+- Readable labels.
+- Correct safe-area spacing.
+- Touch targets approximately 44 px or larger.
+- Proper landscape and portrait behaviour.
+
+---
+
+# 22. Navigation and state management
+
+Create predictable navigation.
+
+Requirements:
+
+- Active navigation item.
+- Back navigation.
+- Employee selection.
+- Workspace opening and closing.
+- Office camera state.
+- Panel visibility.
+- Panel layout.
+- Selected employee.
+- Selected task.
+- Active filters.
+- Current dashboard preset.
+
+Do not reload the entire application for ordinary UI interactions.
+
+Use reusable application state.
+
+Keep state modules understandable.
+
+Separate:
+
+- Employee data.
+- Task data.
+- Demo activity.
+- Dashboard configuration.
+- Navigation state.
+- Office state.
+- Appearance preferences.
+
+Use browser-local persistence only for suitable non-sensitive preferences and demonstration state.
+
+---
+
+# 23. Demo data rules
+
+Create realistic but clearly fictional demonstration data.
+
+Every operational screen should make it clear that the data is simulated.
+
+Use a small persistent indicator such as:
+
+“DEMO MODE — Frontend preview”
+
+Do not overwhelm every card with warning text, but never hide the simulation status.
+
+## Demo data should include
+
+- Exactly 20 employees.
+- A small collection of tasks.
+- A small activity timeline.
+- Example approval requests.
+- Example messages.
+- Example reports.
+- Example skill assignments.
+- Example resource information.
+
+Do not invent real customer information.
+
+Do not use real passwords, tokens, private URLs or account details.
+
+Do not claim an integration is connected.
+
+---
+
+# 24. Interaction quality
+
+Every visible interactive control must have a meaningful result.
+
+Examples:
+
+- Navigation opens the correct screen.
+- Employee selection opens the correct profile.
+- Search filters results.
+- Filter menus update visible content.
+- Tabs switch content.
+- Modals open and close.
+- Escape closes eligible dialogs.
+- Clicking outside closes eligible dropdowns.
+- Panel controls change the panel state.
+- Dragging changes panel position.
+- Resizing changes panel size.
+- Reset restores the default layout.
+- Office zoom changes the camera.
+- Immersive mode changes the layout.
+- Demo task creation adds a task.
+- Demo message sending adds a local message.
+- Demo approval updates local status.
+
+Do not leave decorative buttons that appear functional but do nothing.
+
+If a future feature cannot be implemented in this phase, mark it as unavailable or preview-only.
+
+---
+
+# 25. Loading, empty and error states
+
+Create reusable states for:
+
+- Loading.
+- No employees found.
+- No tasks.
+- No activity.
+- No approvals.
+- No reports.
+- No messages.
+- No connected services.
+- Invalid input.
+- Unsupported action.
+- Demo reset confirmation.
+
+Use clear and professional messages.
+
+Do not show generic browser alerts for normal application interactions.
+
+Use inline feedback or accessible dialogs.
+
+---
+
+# 26. Visual quality requirements
+
+The interface should look professionally designed.
+
+Prioritize:
+
+- Clean alignment.
+- Consistent card borders.
+- Balanced whitespace.
+- Subtle shadows.
+- Restrained gradients.
+- Clear typography.
+- Accurate icon sizing.
+- Consistent radius values.
+- Practical information density.
+- High-quality desktop layout.
+- High-quality mobile layout.
+
+Avoid:
+
+- Oversized cards.
+- Excessive neon glow.
+- Random gradient backgrounds.
+- Too many accent colours.
+- Giant rounded corners.
+- Floating decorations.
+- Excessive animations.
+- Unnecessary emojis.
+- Fake charts everywhere.
+- Repetitive AI-generated copy.
+- Placeholder buttons with no purpose.
+- Generic “Welcome to the future” marketing language.
+
+The website is an application, not a marketing landing page.
+
+---
+
+# 27. File and folder structure
+
+Create a clear project structure.
+
+Suggested organization:
+
+src/
+  app/
+    App.tsx
+    routes.tsx
+    providers.tsx
+  components/
+    common/
+    navigation/
+    dashboard/
+    office/
+    employees/
+    tasks/
+    approvals/
+    communication/
+    reports/
+  data/
+    employees.ts
+    tasks.ts
+    activity.ts
+    approvals.ts
+    reports.ts
+  features/
+    office/
+    dashboard/
+    employees/
+    tasks/
+    central-brain/
+    mobile/
+  hooks/
+  layouts/
+  state/
+  styles/
+  types/
+  utils/
+  assets/
+    office/
+    employees/
+    icons/
+
+This is a suggested structure. Adjust if the project requires it, but keep it understandable and modular.
+
+Do not put the entire application inside one huge App.tsx file.
+
+Avoid giant components containing unrelated logic.
+
+Create clear names for files and components.
+
+---
+
+# 28. Frontend integration readiness
+
+Although the backend is excluded, prepare the frontend for later integration.
+
+Create clear service boundaries.
+
+For example:
+
+- employeeService.
+- taskService.
+- activityService.
+- approvalService.
+- commandService.
+- resourceService.
+- officeStateService.
+
+For this phase, these services should return local demonstration data.
+
+Do not connect external APIs.
+
+Make it possible to replace the mock service implementation later without rewriting every component.
+
+Keep backend URLs configurable rather than hardcoded.
+
+Do not add production secrets.
+
+Do not add unnecessary authentication code.
+
+Do not expose internal implementation details in the user interface.
+
+---
+
+# 29. Security and privacy boundaries
+
+This is a frontend prototype, not a production-secured application.
+
+- Do not store passwords.
+- Do not store API keys.
+- Do not store OAuth tokens.
+- Do not store private company credentials.
+- Do not connect production services.
+- Do not use hidden frontend keys.
+- Do not claim frontend route hiding is authentication.
+- Do not publish real private company data.
+- Do not implement public registration.
+- Do not enable billing.
+- Do not activate paid integrations.
+
+If deployment is requested later, use demonstration data only until a separate authentication and security milestone is approved.
+
+---
+
+# 30. Implementation sequence
+
+Do not attempt to create everything as an unstructured single step.
+
+Build in the following order.
+
+## Stage 1 — Foundation
+
+- Initialize React and TypeScript.
+- Set up styling.
+- Create design tokens.
+- Create global application shell.
+- Create navigation.
+- Create responsive layout.
+- Create basic state management.
+- Create reusable components.
+
+Verify the foundation renders correctly.
+
+## Stage 2 — Office
+
+- Inspect the official office image.
+- Record room layout.
+- Create office coordinate system.
+- Build environment.
+- Add required zones.
+- Add workstations.
+- Add exactly 20 employees.
+- Add labels.
+- Add selection.
+- Add zoom and pan.
+- Add immersive mode.
+
+Verify the office visually.
+
+## Stage 3 — Dashboard
+
+- Inspect the official dashboard image.
+- Record panel arrangement.
+- Build required panels.
+- Add demo data.
+- Add panel interactions.
+- Add responsive dashboard layout.
+
+Verify the dashboard visually.
+
+## Stage 4 — Employee system
+
+- Create employee registry.
+- Create directory.
+- Create profiles.
+- Create workspaces.
+- Connect employee selection across screens.
+
+Verify all 20 employees.
+
+## Stage 5 — Control interfaces
+
+- Central Brain.
+- Tasks.
+- Activity.
+- Approvals.
+- Reports.
+- Communication.
+- Skill Library.
+- Training Center.
+- Research Hub.
+
+## Stage 6 — Panel management
+
+- Show/hide.
+- Minimize.
+- Maximize.
+- Drag.
+- Resize.
+- Reorder.
+- Presets.
+- Persistence.
+- Reset.
+
+## Stage 7 — Mobile
+
+- Mobile shell.
+- Bottom navigation.
+- Mobile dashboard.
+- Simplified office.
+- Employee directory.
+- Employee profiles.
+- Tasks.
+- Approvals.
+- Command interface.
+
+## Stage 8 — Testing and polish
+
+- Visual comparison.
+- Responsive testing.
+- Interaction testing.
+- Accessibility checks.
+- Performance checks.
+- Console error checks.
+- Dependency review.
+- Final documentation.
+
+---
+
+# 31. Testing requirements
+
+Do not report completion merely because code was generated.
+
+Inspect the actual rendered application.
+
+## Desktop testing
+
+Test:
+
+- 1024 × 768.
+- 1280 × 800.
+- 1366 × 768.
+- 1440 × 900.
+- 1920 × 1080.
+
+## Mobile testing
+
+Test:
+
+- 320 × 568.
+- 375 × 667.
+- 390 × 844.
+- 393 × 852.
+- 430 × 932.
+- Tablet-sized viewport.
+
+## Office tests
+
+- Exactly 20 employees.
+- Correct employee labels.
+- Correct label association.
+- No stacked desks.
+- Clear corridors.
+- No obstructed rooms.
+- Correct required areas.
+- Exactly five specified server identities.
+- Zoom works.
+- Pan works.
+- Reset works.
+- Employee selection works.
+- Immersive mode works.
+- Office remains usable after resizing.
+
+## Dashboard tests
+
+- Required panels available.
+- Default panel layout matches reference.
+- No accidental overlap.
+- Manage Panels works.
+- Hide and restore works.
+- Minimize works.
+- Maximize works.
+- Dragging works.
+- Resizing works where supported.
+- Reset works.
+- Local preference persistence works.
+- Mobile panel layout remains usable.
+
+## Employee tests
+
+- Exactly 20 records.
+- Each employee has the correct role.
+- Every employee opens the correct profile.
+- Search works.
+- Filters work.
+- Workspace opens and closes.
+- Previous office state is restored.
+- No duplicate employee definitions.
+
+## Task tests
+
+- Create demo task.
+- Edit demo task.
+- Assign demo employee.
+- Update status.
+- Filter tasks.
+- Display correct empty state.
+
+## Mobile tests
+
+- No horizontal page overflow.
+- No clipped navigation.
+- No overlapping controls.
+- Touch targets usable.
+- Bottom navigation works.
+- Office remains navigable.
+- Employee profiles remain readable.
+- Command input works.
+- Approvals remain usable.
+- Safe-area spacing works.
+
+## General tests
+
+- No console errors.
+- No broken imports.
+- No missing assets.
+- No inaccessible icon-only buttons.
+- No misleading connected-service indicators.
+- No real API calls.
+- No secrets.
+- No authentication page.
+- No Firebase integration.
+- No database connection.
+- No paid resource activation.
+
+---
+
+# 32. Reference image comparison
+
+This is mandatory.
+
+Do not merely glance at the reference image.
+
+Before implementing the office, document:
+
+- Major room positions.
+- Floor shape.
+- Perspective.
+- Main focal point.
+- Employee locations.
+- Desk arrangement.
+- Corridor placement.
+- Server-room position.
+- Central Brain position.
+- Chief of Staff office.
+- Lighting direction.
+- Colour distribution.
+- Label placement.
+- Control placement.
+
+Before implementing the dashboard, document:
+
+- Header position.
+- Navigation structure.
+- Main panel dimensions.
+- Panel order.
+- Relative panel sizes.
+- Grid proportions.
+- Typography.
+- Accent colours.
+- Spacing.
+- Visible controls.
+- Mobile adaptation requirements.
+
+After implementation:
+
+- Open the actual preview.
+- Compare it directly with the reference.
+- Identify differences.
+- Fix major differences.
+- Repeat comparison.
+- Do not invent details when they are visible in the reference.
+
+If the reference cannot be accessed, explicitly state that limitation.
+
+---
+
+# 33. Final deliverables
+
+At the end, provide:
+
+1. Working frontend project.
+2. Organized source files.
+3. Responsive application shell.
+4. Interactive SIKE office.
+5. Exactly 20 employee definitions.
+6. Employee directory.
+7. Employee profiles.
+8. Employee workspaces.
+9. Dashboard panels.
+10. Manage Panels system.
+11. Central Brain demonstration interface.
+12. Task management.
+13. Approval centre.
+14. Activity and reports.
+15. Mobile control centre.
+16. Reusable demo data.
+17. Integration-ready service boundaries.
+18. README explaining the frontend.
+19. List of dependencies.
+20. Testing summary.
+21. Known limitations.
+22. Any differences from the reference images.
+
+## Completion report format
+
+Report:
+
+- What was implemented.
+- What was actually tested.
+- Desktop viewport results.
+- Mobile viewport results.
+- Office interaction results.
+- Dashboard interaction results.
+- Employee count verification.
+- Any console or build errors.
+- Any missing reference information.
+- Any remaining visual differences.
+- Any generated backend scaffolding.
+- Any assumptions made.
+- Any functionality that remains demonstration-only.
+
+Do not claim a test passed if it was not actually executed.
+
+Do not claim exact visual matching without inspecting the supplied references and rendered result.
+
+Stop after the frontend prototype is ready for my review.
+
+Do not start authentication, database integration, real AI execution, production deployment or external integrations without my explicit next instruction.
+
+## Final priority
+
+The priorities are:
+
+1. Faithful recreation of my reference images.
+2. Professional visual quality.
+3. Exactly 20 correct employees.
+4. Real frontend interactions.
+5. Proper desktop and mobile experience.
+6. Clean maintainable code.
+7. Lightweight performance.
+8. Honest demonstration data.
+9. No unnecessary backend.
+10. No billing or paid services.
+
+Build SIKE as a polished, realistic, responsive AI company operating interface—not as a generic dashboard template.

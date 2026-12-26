@@ -1,0 +1,1017 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIKE — Desktop Control Center (Compact)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'jet-black': '#08090D',
+        'cerulean-blue': '#168CFF',
+        'neon-rose': '#FF3D91',
+        'primary': '#168CFF',
+        'on-primary': '#001C3B',
+        'primary-container': '#003060',
+        'on-primary-container': '#D5E3FF',
+        'secondary': '#FF3D91',
+        'on-secondary': '#3E001D',
+        'secondary-container': '#650032',
+        'on-secondary-container': '#FFD9E2',
+        'surface': '#08090D',
+        'surface-container-low': '#0F1117',
+        'surface-container': '#141720',
+        'surface-container-high': '#1C202B',
+        'surface-container-highest': '#252A38',
+        'on-surface': '#F1F0F6',
+        'on-surface-variant': '#ABAAB0',
+        'outline': '#5E5E63',
+        'outline-variant': '#262934',
+        'success': '#26C289',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#EE9800',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'error': '#FF5449',
+        'on-error': '#410002',
+        'error-container': '#690005',
+        'on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'body': ['"Reddit Sans"', 'sans-serif'],
+        'label': ['"Reddit Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Reddit+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #08090D; }
+    ::-webkit-scrollbar-thumb { background: #262934; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Compact Collapsible Left Sidebar -->
+    <aside id="sidebar" class="w-56 shrink-0 min-h-[1024px] bg-surface-container-low border-r border-outline-variant flex flex-col justify-between transition-all duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Header (h-12) -->
+        <div class="h-12 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="shrink-0">
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="#08090D" stroke="#168CFF" stroke-width="1.75"></rect>
+              <path d="M8 15.5L11.2 8.5L13.6 13L16 8.5" stroke="#F1F0F6" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+              <circle cx="16.5" cy="15.5" r="1.5" fill="#FF3D91"></circle>
+            </svg>
+            <div class="sidebar-label flex items-center gap-gutter-xs min-w-0">
+              <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tracking-tight">SIKE</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">v2.4</span>
+            </div>
+          </div>
+          <button id="sidebarToggle" type="button" aria-label="Collapse sidebar" class="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-sm">dock_to_left</span>
+          </button>
+        </div>
+
+        <!-- Compact Navigation Links -->
+        <nav aria-label="Primary navigation" class="p-gutter-xs flex flex-col gap-0.5">
+          <button type="button" onclick="switchWorkspaceTab(&#39;overview&#39;)" data-wtab="overview" class="snav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded bg-surface-container-high text-on-surface border border-outline-variant text-left">
+            <span class="material-symbols-outlined text-primary text-headline-sm shrink-0" aria-hidden="true">dashboard</span>
+            <span class="sidebar-label font-label text-label-md">Dashboard</span>
+          </button>
+          <button type="button" onclick="switchWorkspaceTab(&#39;overview&#39;)" class="snav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">apartment</span>
+            <span class="sidebar-label font-label text-label-md">SIKE Office</span>
+          </button>
+          <button type="button" onclick="switchWorkspaceTab(&#39;employees&#39;)" data-wtab="employees" class="snav-btn w-full flex items-center justify-between gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">groups</span>
+              <span class="sidebar-label font-label text-label-md">Employees</span>
+            </span>
+            <span class="sidebar-label font-mono text-mono-sm text-on-surface-variant tabular-nums">20</span>
+          </button>
+          <button type="button" onclick="switchWorkspaceTab(&#39;modules&#39;)" class="snav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">account_tree</span>
+            <span class="sidebar-label font-label text-label-md">Tasks &amp; Workflows</span>
+          </button>
+          <button type="button" onclick="switchWorkspaceTab(&#39;overview&#39;)" class="snav-btn w-full flex items-center justify-between gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-secondary text-headline-sm shrink-0" aria-hidden="true">verified_user</span>
+              <span class="sidebar-label font-label text-label-md">Approvals</span>
+            </span>
+            <span class="sidebar-label px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-mono text-mono-sm tabular-nums">4</span>
+          </button>
+          <button type="button" onclick="switchWorkspaceTab(&#39;overview&#39;)" class="snav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">bolt</span>
+            <span class="sidebar-label font-label text-label-md">Live Activity</span>
+          </button>
+          <button type="button" onclick="switchWorkspaceTab(&#39;competitors&#39;)" data-wtab="competitors" class="snav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">radar</span>
+            <span class="sidebar-label font-label text-label-md">Competitor Intel</span>
+          </button>
+          <button type="button" onclick="switchWorkspaceTab(&#39;storage&#39;)" data-wtab="storage" class="snav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">hub</span>
+            <span class="sidebar-label font-label text-label-md">Connected Platforms</span>
+          </button>
+          <button type="button" onclick="switchWorkspaceTab(&#39;modules&#39;)" data-wtab="modules" class="snav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">monitor_heart</span>
+            <span class="sidebar-label font-label text-label-md">System Health</span>
+          </button>
+          <button type="button" onclick="switchWorkspaceTab(&#39;modules&#39;)" class="snav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">savings</span>
+            <span class="sidebar-label font-label text-label-md">Budget &amp; Resources</span>
+          </button>
+          <button type="button" onclick="switchWorkspaceTab(&#39;storage&#39;)" class="snav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">hard_drive</span>
+            <span class="sidebar-label font-label text-label-md">Storage Manager</span>
+          </button>
+
+          <div class="sidebar-label my-1 border-t border-outline-variant"></div>
+
+          <button type="button" onclick="switchWorkspaceTab(&#39;modules&#39;)" class="snav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">apps</span>
+            <span class="sidebar-label font-label text-label-md">Training, Skills &amp; Hub</span>
+          </button>
+          <button type="button" onclick="switchWorkspaceTab(&#39;modules&#39;)" class="snav-btn w-full flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-left">
+            <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">assessment</span>
+            <span class="sidebar-label font-label text-label-md">Reports &amp; Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Compact Policy Footer -->
+      <div class="sidebar-label p-gutter-sm border-t border-outline-variant">
+        <div class="bg-surface-container border border-outline-variant rounded px-gutter-sm py-gutter-xs flex items-center justify-between">
+          <span class="font-label text-label-sm text-success">Free-Only Mode</span>
+          <span class="font-mono text-mono-sm text-on-surface tabular-nums">₹0.00</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Compact Top Bar (h-12) -->
+      <header class="h-12 sticky top-0 z-20 bg-surface-container-low border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm bg-surface-container border border-outline-variant rounded px-gutter-sm py-1 w-72">
+          <span class="material-symbols-outlined text-on-surface-variant text-headline-sm" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search employees, competitors..." class="bg-transparent border-none p-0 text-body-sm text-on-surface placeholder-on-surface-variant focus:ring-0 w-full">
+          <kbd class="font-mono text-mono-sm text-on-surface-variant bg-surface-container-high px-1 rounded border border-outline-variant">⌘K</kbd>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+            <span>Operational</span>
+          </span>
+          <span class="hidden lg:inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded bg-surface-container border border-outline-variant font-mono text-mono-sm text-on-surface tabular-nums">6/11 Connected</span>
+          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Dec 23 · 10:16 AM</span>
+          <button type="button" onclick="switchWorkspaceTab(&#39;overview&#39;)" aria-label="Notifications" class="relative w-8 h-8 rounded bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-headline-sm">notifications</span>
+            <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm flex items-center justify-center tabular-nums">4</span>
+          </button>
+          <div class="w-7 h-7 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-headline text-label-sm">OW</div>
+        </div>
+      </header>
+
+      <!-- Compact Laptop-Optimized Main Content -->
+      <main class="p-gutter-lg flex flex-col gap-gutter-md max-w-7xl w-full mx-auto">
+
+        <!-- Row 1: Compact Header & Quick Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Company Control Center</h1>
+            <span class="px-gutter-sm py-0.5 rounded bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant">Sample Data</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <button type="button" onclick="openModal(&#39;createTaskModal&#39;)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container hover:text-on-primary-container">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add_task</span>
+              <span>Create Task</span>
+            </button>
+            <button type="button" onclick="switchWorkspaceTab(&#39;employees&#39;)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm hover:bg-surface-container-high">
+              <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">person_add</span>
+              <span>Assign</span>
+            </button>
+            <button type="button" onclick="switchWorkspaceTab(&#39;competitors&#39;)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm hover:bg-surface-container-high">
+              <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">radar</span>
+              <span>Intel</span>
+            </button>
+            <button type="button" onclick="switchWorkspaceTab(&#39;storage&#39;)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm hover:bg-surface-container-high">
+              <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">hard_drive</span>
+              <span>Storage</span>
+            </button>
+            <button type="button" onclick="openModal(&#39;pauseModal&#39;)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-secondary text-on-secondary font-label text-label-sm hover:bg-secondary-container hover:text-on-secondary-container">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">pause_circle</span>
+              <span>Pause AI</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Ultra-Compact 8-KPI Strip (Single row on xl, 4x2 on smaller laptop) -->
+        <section aria-label="Company KPIs" class="grid grid-cols-4 xl:grid-cols-8 gap-gutter-sm items-stretch">
+          <div class="bg-surface-container border border-outline-variant rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">Employees</span>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-headline text-headline-md text-on-surface tabular-nums">20</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">5 depts</span>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">Active</span>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-headline text-headline-md text-success tabular-nums">12</span>
+              <span class="font-mono text-mono-sm text-success">4 busy</span>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">Pending</span>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-headline text-headline-md text-on-surface tabular-nums">18</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">6 high</span>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">Completed</span>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-headline text-headline-md text-on-surface tabular-nums">342</span>
+              <span class="font-mono text-mono-sm text-success">96.4%</span>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">Failed</span>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-headline text-headline-md text-error tabular-nums">2</span>
+              <span class="font-mono text-mono-sm text-error">1 retry</span>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-secondary rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+            <span class="font-label text-label-sm text-on-surface">Approvals</span>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-headline text-headline-md text-secondary tabular-nums">4</span>
+              <span class="font-mono text-mono-sm text-secondary">Owner</span>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">Health</span>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-headline text-headline-md text-on-surface tabular-nums">99.4%</span>
+              <span class="font-mono text-mono-sm text-success">OK</span>
+            </div>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded px-gutter-md py-gutter-sm flex flex-col justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">Spend</span>
+            <div class="flex items-center justify-between pt-1">
+              <span class="font-headline text-headline-md text-success tabular-nums">₹0</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">38% CPU</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 3: Tabbed Primary Control Workspace (Eliminates vertical scroll) -->
+        <section class="bg-surface-container border border-outline-variant rounded-md flex flex-col">
+          <!-- Workspace Tab Bar -->
+          <div role="tablist" aria-label="Control Center Sections" class="px-gutter-md border-b border-outline-variant flex items-center gap-gutter-xs overflow-x-auto bg-surface-container-low rounded-t-md">
+            <button type="button" role="tab" aria-selected="true" onclick="switchWorkspaceTab(&#39;overview&#39;)" id="wtab-overview" class="wtab-btn px-gutter-md py-gutter-sm border-b-2 border-primary text-on-surface font-label text-label-md whitespace-nowrap">Overview &amp; Approvals</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchWorkspaceTab(&#39;employees&#39;)" id="wtab-employees" class="wtab-btn px-gutter-md py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Employee Network (20)</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchWorkspaceTab(&#39;competitors&#39;)" id="wtab-competitors" class="wtab-btn px-gutter-md py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Competitor Intelligence</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchWorkspaceTab(&#39;storage&#39;)" id="wtab-storage" class="wtab-btn px-gutter-md py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Storage &amp; Platforms</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchWorkspaceTab(&#39;modules&#39;)" id="wtab-modules" class="wtab-btn px-gutter-md py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Health, Budget &amp; Modules</button>
+            <button type="button" role="tab" aria-selected="false" onclick="switchWorkspaceTab(&#39;subagents&#39;)" id="wtab-subagents" class="wtab-btn px-gutter-md py-gutter-sm border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label text-label-md whitespace-nowrap">Sub-Agent Control Centre</button>
+          </div>
+
+          <!-- TAB 1: OVERVIEW & APPROVALS (Fits cleanly in 1 laptop viewport) -->
+          <div id="wpanel-overview" class="wpanel p-gutter-md grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+            <!-- Left 7 cols: Approvals + Health/Budget Strip -->
+            <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-headline text-headline-sm text-on-surface">Pending Owner Approvals (4)</h2>
+                  <span class="font-body text-body-sm text-on-surface-variant">Restricted actions</span>
+                </div>
+                <div class="flex flex-col divide-y divide-outline-variant">
+                  <div class="py-2 flex items-center justify-between gap-gutter-sm">
+                    <div class="min-w-0">
+                      <p class="font-body text-body-md text-on-surface font-medium">Dispatch Weekly Competitor Digest to Telegram</p>
+                      <p class="font-body text-body-sm text-on-surface-variant">EMP-07 (Rhea Vance) · 10:04 AM</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="this.parentElement.innerHTML=&#39;&lt;span class=\&#39;font-mono text-mono-sm text-success\&#39;&gt;Approved&lt;/span&gt;&#39;" class="px-gutter-sm py-1 rounded bg-primary text-on-primary font-label text-label-sm">Approve</button>
+                      <button type="button" onclick="this.parentElement.innerHTML=&#39;&lt;span class=\&#39;font-mono text-mono-sm text-error\&#39;&gt;Rejected&lt;/span&gt;&#39;" class="px-gutter-sm py-1 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Reject</button>
+                    </div>
+                  </div>
+                  <div class="py-2 flex items-center justify-between gap-gutter-sm">
+                    <div class="min-w-0">
+                      <p class="font-body text-body-md text-on-surface font-medium">Create GitHub PR #418 on sike-core/competitor-parser</p>
+                      <p class="font-body text-body-sm text-on-surface-variant">EMP-04 (Kaelen Thorne) · 09:48 AM</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="this.parentElement.innerHTML=&#39;&lt;span class=\&#39;font-mono text-mono-sm text-success\&#39;&gt;Approved&lt;/span&gt;&#39;" class="px-gutter-sm py-1 rounded bg-primary text-on-primary font-label text-label-sm">Approve</button>
+                      <button type="button" onclick="this.parentElement.innerHTML=&#39;&lt;span class=\&#39;font-mono text-mono-sm text-error\&#39;&gt;Rejected&lt;/span&gt;&#39;" class="px-gutter-sm py-1 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Reject</button>
+                    </div>
+                  </div>
+                  <div class="py-2 flex items-center justify-between gap-gutter-sm">
+                    <div class="min-w-0">
+                      <p class="font-body text-body-md text-on-surface font-medium">Archive 18.2 GB Backup Snapshot to Altare</p>
+                      <p class="font-body text-body-sm text-on-surface-variant">EMP-15 (Soren Lindqvist) · 09:15 AM</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="this.parentElement.innerHTML=&#39;&lt;span class=\&#39;font-mono text-mono-sm text-success\&#39;&gt;Approved&lt;/span&gt;&#39;" class="px-gutter-sm py-1 rounded bg-primary text-on-primary font-label text-label-sm">Approve</button>
+                      <button type="button" onclick="this.parentElement.innerHTML=&#39;&lt;span class=\&#39;font-mono text-mono-sm text-error\&#39;&gt;Rejected&lt;/span&gt;&#39;" class="px-gutter-sm py-1 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Reject</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compact Competitor & Employee Snapshot -->
+              <div class="grid grid-cols-2 gap-gutter-md">
+                <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-headline text-label-lg text-on-surface">Employee Roster (20)</span>
+                    <button type="button" onclick="switchWorkspaceTab(&#39;employees&#39;)" class="font-label text-label-sm text-primary hover:underline">Open Table</button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 font-mono text-mono-sm pt-1">
+                    <span class="px-1.5 py-0.5 rounded bg-success-container text-on-success-container">12 Active</span>
+                    <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container">4 Busy</span>
+                    <span class="px-1.5 py-0.5 rounded bg-warning-container text-on-warning-container">2 Idle</span>
+                    <span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container">1 Error</span>
+                  </div>
+                </div>
+                <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-headline text-label-lg text-on-surface">Competitor Highlights</span>
+                    <button type="button" onclick="switchWorkspaceTab(&#39;competitors&#39;)" class="font-label text-label-sm text-primary hover:underline">Open Intel</button>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant">@BuildFastAI (+6.4% · Actual) · @agentops_hq (+11.8% · Est.)</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 5 cols: Live Activity + Storage Summary -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between pb-1">
+                  <h2 class="font-headline text-headline-sm text-on-surface">Live Activity</h2>
+                  <span class="font-mono text-mono-sm text-on-surface-variant">Sample</span>
+                </div>
+                <ul class="flex flex-col divide-y divide-outline-variant text-body-sm">
+                  <li class="py-1.5 flex justify-between gap-2"><span class="text-on-surface">EMP-02 indexed 14 YouTube channels</span><span class="font-mono text-on-surface-variant tabular-nums">10:08</span></li>
+                  <li class="py-1.5 flex justify-between gap-2"><span class="text-secondary">EMP-07 queued Telegram approval</span><span class="font-mono text-on-surface-variant tabular-nums">10:04</span></li>
+                  <li class="py-1.5 flex justify-between gap-2"><span class="text-warning">X integration token expiring</span><span class="font-mono text-on-surface-variant tabular-nums">09:52</span></li>
+                  <li class="py-1.5 flex justify-between gap-2"><span class="text-error">EMP-19 Ollama timeout (retrying)</span><span class="font-mono text-on-surface-variant tabular-nums">09:37</span></li>
+                </ul>
+              </div>
+
+              <!-- Compact Laptop vs Cloud Storage -->
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-headline text-headline-sm text-on-surface">Laptop vs Cloud Storage</h2>
+                  <button type="button" onclick="switchWorkspaceTab(&#39;storage&#39;)" class="font-label text-label-sm text-primary hover:underline">Breakdown</button>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between text-body-sm">
+                    <span class="text-on-surface">Local Laptop SSD</span>
+                    <span class="font-mono text-mono-sm text-primary tabular-nums">314.8 / 512 GB (197.2 GB free)</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden"><div class="bg-primary h-full" style="width: 61.5%"></div></div>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between text-body-sm">
+                    <span class="text-on-surface">Altare Cloud</span>
+                    <span class="font-mono text-mono-sm text-success tabular-nums">18.4 / 50.0 GB (31.6 GB left)</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden"><div class="bg-success h-full" style="width: 36.8%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: EMPLOYEE NETWORK (20) -->
+          <div id="wpanel-employees" hidden class="wpanel p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h2 class="font-headline text-headline-sm text-on-surface">Employee Network (20 / 20)</h2>
+              <div class="flex items-center gap-gutter-xs">
+                <select id="empDeptFilter" onchange="renderEmployees()" class="bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-1 text-label-sm text-on-surface">
+                  <option value="all">All Departments</option>
+                  <option value="Orchestration">Orchestration</option>
+                  <option value="Intelligence">Intelligence</option>
+                  <option value="Engineering">Engineering</option>
+                  <option value="Operations">Operations</option>
+                  <option value="Research">Research</option>
+                </select>
+                <select id="empStatusFilter" onchange="renderEmployees()" class="bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-1 text-label-sm text-on-surface">
+                  <option value="all">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Busy">Busy</option>
+                  <option value="Idle">Idle</option>
+                  <option value="Paused">Paused</option>
+                  <option value="Error">Error</option>
+                </select>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto border border-outline-variant rounded">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">ID</th>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Name</th>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Dept</th>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Role</th>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Status</th>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Current Task</th>
+                  </tr>
+                </thead>
+                <tbody id="employeeTableBody" class="divide-y divide-outline-variant"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 3: COMPETITOR INTELLIGENCE -->
+          <div id="wpanel-competitors" hidden class="wpanel p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <h2 class="font-headline text-headline-sm text-on-surface">Competitor Intelligence</h2>
+                <span class="px-gutter-sm py-0.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm">Public Content Only</span>
+              </div>
+              <select id="compPlatformFilter" onchange="renderCompetitors()" class="bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-1 text-label-sm text-on-surface">
+                <option value="all">All Platforms</option>
+                <option value="YouTube">YouTube</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Threads">Threads</option>
+                <option value="X">X (Twitter)</option>
+                <option value="TikTok">TikTok</option>
+                <option value="LinkedIn">LinkedIn</option>
+              </select>
+            </div>
+            <div class="w-full overflow-x-auto border border-outline-variant rounded">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Competitor</th>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Platform</th>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Followers</th>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Growth</th>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Latest Public Content</th>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Checked</th>
+                    <th class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface-variant uppercase">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="competitorTableBody" class="divide-y divide-outline-variant"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 4: STORAGE & CONNECTED PLATFORMS -->
+          <div id="wpanel-storage" hidden class="wpanel p-gutter-md grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+            <div class="lg:col-span-6 bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+              <h2 class="font-headline text-headline-sm text-on-surface">Local Laptop Storage (512.0 GB)</h2>
+              <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Used: 314.8 GB (61.5%) · Free: 197.2 GB (38.5%)</p>
+              <div class="grid grid-cols-2 gap-gutter-xs text-body-sm">
+                <div class="flex justify-between py-1 border-b border-outline-variant"><span>SIKE Files</span><span class="font-mono">84.2 GB</span></div>
+                <div class="flex justify-between py-1 border-b border-outline-variant"><span>App Data</span><span class="font-mono">62.0 GB</span></div>
+                <div class="flex justify-between py-1 border-b border-outline-variant"><span>Database</span><span class="font-mono">38.4 GB</span></div>
+                <div class="flex justify-between py-1 border-b border-outline-variant"><span>Backups</span><span class="font-mono">48.0 GB</span></div>
+              </div>
+              <h3 class="font-headline text-label-lg text-on-surface pt-1">Cloud Storage Providers</h3>
+              <div class="flex justify-between text-body-sm"><span>Altare Cloud (sike-prod)</span><span class="font-mono text-primary">18.4 / 50.0 GB</span></div>
+              <div class="flex justify-between text-body-sm"><span>GitHub Artifacts</span><span class="font-mono text-primary">142 / 500 MB</span></div>
+              <div class="flex justify-between text-body-sm"><span>External Mirror</span><span class="font-mono text-on-surface-variant">Unavailable</span></div>
+            </div>
+            <div class="lg:col-span-6 bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+              <h2 class="font-headline text-headline-sm text-on-surface">Connected Platforms (6 / 11)</h2>
+              <div class="grid grid-cols-2 gap-gutter-xs text-body-sm">
+                <div class="p-2 rounded bg-surface-container border border-outline-variant flex justify-between"><span>Altare Cloud</span><span class="text-success font-mono">Connected</span></div>
+                <div class="p-2 rounded bg-surface-container border border-outline-variant flex justify-between"><span>GitHub</span><span class="text-success font-mono">Connected</span></div>
+                <div class="p-2 rounded bg-surface-container border border-outline-variant flex justify-between"><span>Local Ollama</span><span class="text-success font-mono">Connected</span></div>
+                <div class="p-2 rounded bg-surface-container border border-outline-variant flex justify-between"><span>Gemini Free</span><span class="text-success font-mono">Connected</span></div>
+                <div class="p-2 rounded bg-surface-container border border-outline-variant flex justify-between"><span>YouTube Data</span><span class="text-success font-mono">Connected</span></div>
+                <div class="p-2 rounded bg-surface-container border border-outline-variant flex justify-between"><span>Telegram Bot</span><span class="text-success font-mono">Connected</span></div>
+                <div class="p-2 rounded bg-surface-container border border-outline-variant flex justify-between"><span>X (Twitter)</span><span class="text-warning font-mono">Auth Req</span></div>
+                <div class="p-2 rounded bg-surface-container border border-outline-variant flex justify-between"><span>Facebook</span><span class="text-on-surface-variant font-mono">Unconfigured</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: HEALTH, BUDGET & MODULES -->
+          <div id="wpanel-modules" hidden class="wpanel p-gutter-md grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+            <div class="lg:col-span-6 bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex justify-between items-center">
+                <h2 class="font-headline text-headline-sm text-on-surface">System Health &amp; Budget</h2>
+                <span class="px-2 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm">Free-Only ₹0.00</span>
+              </div>
+              <div class="grid grid-cols-2 gap-gutter-xs text-body-sm">
+                <div class="flex justify-between py-1"><span>App &amp; DB</span><span class="font-mono text-success">Healthy</span></div>
+                <div class="flex justify-between py-1"><span>Workers</span><span class="font-mono text-success">18 / 20</span></div>
+                <div class="flex justify-between py-1"><span>Local Ollama</span><span class="font-mono text-primary">68% load</span></div>
+                <div class="flex justify-between py-1"><span>Gemini Free</span><span class="font-mono text-success">32% load</span></div>
+              </div>
+            </div>
+            <div class="lg:col-span-6 bg-surface-container-low border border-outline-variant rounded p-gutter-md grid grid-cols-3 gap-gutter-xs text-body-sm">
+              <div class="p-2 rounded bg-surface-container border border-outline-variant"><span class="font-headline text-on-surface block">Training</span><span class="text-on-surface-variant">3 evals</span></div>
+              <div class="p-2 rounded bg-surface-container border border-outline-variant"><span class="font-headline text-on-surface block">Skills</span><span class="text-on-surface-variant">28 active</span></div>
+              <div class="p-2 rounded bg-surface-container border border-outline-variant"><span class="font-headline text-on-surface block">Research</span><span class="text-on-surface-variant">14 briefs</span></div>
+              <div class="p-2 rounded bg-surface-container border border-outline-variant"><span class="font-headline text-on-surface block">Comms</span><span class="text-on-surface-variant">Telegram</span></div>
+              <div class="p-2 rounded bg-surface-container border border-outline-variant"><span class="font-headline text-on-surface block">Reports</span><span class="text-on-surface-variant">Daily PDF</span></div>
+              <div class="p-2 rounded bg-surface-container border border-outline-variant"><span class="font-headline text-on-surface block">Workflows</span><span class="text-on-surface-variant">9 active</span></div>
+            </div>
+          </div>
+
+          <!-- TAB 6: SUB-AGENT CONTROL CENTRE -->
+          <div id="wpanel-subagents" hidden class="wpanel p-gutter-md flex flex-col gap-gutter-md">
+            <!-- Header & Policy Guard -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <h2 class="font-headline text-headline-sm text-on-surface">SUB-AGENT CONTROL CENTRE</h2>
+                <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">Max 3 / Employee</span>
+                <span class="px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary-container font-mono text-mono-sm">Owner Approval Mandatory</span>
+              </div>
+              <span class="font-mono text-mono-sm text-success">Paid Providers Blocked · ₹0.00 Limit</span>
+            </div>
+
+            <!-- Main Overview Widget (6 Metric Cards) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-gutter-sm" id="subOverviewGrid">
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant">Total Sub-Agents</span>
+                <span id="subStatTotal" class="font-headline text-headline-md text-on-surface tabular-nums">0</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant">Currently Working</span>
+                <span id="subStatWorking" class="font-headline text-headline-md text-success tabular-nums">0</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant">Idle</span>
+                <span id="subStatIdle" class="font-headline text-headline-md text-warning tabular-nums">0</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant">Paused</span>
+                <span id="subStatPaused" class="font-headline text-headline-md text-on-surface-variant tabular-nums">0</span>
+              </div>
+              <div class="bg-surface-container-low border border-secondary rounded p-gutter-sm flex flex-col justify-between">
+                <span class="font-label text-label-sm text-on-surface">Awaiting Approval</span>
+                <span id="subStatPending" class="font-headline text-headline-md text-secondary tabular-nums">0</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant">Failed / Blocked</span>
+                <span id="subStatFailed" class="font-headline text-headline-md text-error tabular-nums">0</span>
+              </div>
+            </div>
+
+            <!-- Pending Sub-Agent Approval Requests -->
+            <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <h3 class="font-headline text-label-lg text-on-surface">Pending Sub-Agent Approval Requests</h3>
+                <span class="font-mono text-mono-sm text-on-surface-variant">Employees cannot activate sub-agents without owner approval</span>
+              </div>
+              <div id="subPendingRequests" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-sm"></div>
+            </div>
+
+            <!-- Sub-Agents Grouped by All 20 Primary Employees + Activity & Resource Split -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+              <!-- Left 8 cols: 20 Primary Employees Expandable Table -->
+              <div class="lg:col-span-8 bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-headline text-label-lg text-on-surface">Sub-Agents by Primary Employee (20)</h3>
+                  <span class="font-mono text-mono-sm text-on-surface-variant">Click any employee row to expand sub-agents</span>
+                </div>
+                <div class="overflow-x-auto border border-outline-variant rounded bg-surface-container">
+                  <table class="w-full text-left border-collapse">
+                    <thead class="bg-surface-container-low border-b border-outline-variant">
+                      <tr class="font-label text-label-sm text-on-surface-variant">
+                        <th class="px-gutter-sm py-1.5">ID</th>
+                        <th class="px-gutter-sm py-1.5">Primary Employee</th>
+                        <th class="px-gutter-sm py-1.5">Sub-agents</th>
+                        <th class="px-gutter-sm py-1.5">Working</th>
+                        <th class="px-gutter-sm py-1.5">Paused</th>
+                        <th class="px-gutter-sm py-1.5">Pending</th>
+                        <th class="px-gutter-sm py-1.5">Resource (Pri / Sub)</th>
+                        <th class="px-gutter-sm py-1.5">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="subEmployeeTableBody" class="divide-y divide-outline-variant text-body-sm"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Right 4 cols: Activity Monitoring & Resource Safety Visibility -->
+              <div class="lg:col-span-4 flex flex-col gap-gutter-md">
+                <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+                  <h3 class="font-headline text-label-lg text-on-surface">Sub-Agent Activity Monitor</h3>
+                  <div id="subActivityFeed" class="flex flex-col divide-y divide-outline-variant text-body-sm"></div>
+                </div>
+                <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+                  <h3 class="font-headline text-label-lg text-on-surface">Resource &amp; Safety Guard</h3>
+                  <div class="flex flex-col gap-gutter-xs text-body-sm">
+                    <div class="flex justify-between">
+                      <span class="text-on-surface-variant">Primary Employees (20)</span>
+                      <span class="font-mono text-mono-sm text-on-surface tabular-nums">8.4 GB RAM · ₹0.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-on-surface-variant">Active Sub-Agents</span>
+                      <span class="font-mono text-mono-sm text-primary tabular-nums">3.1 GB RAM · ₹0.00</span>
+                    </div>
+                    <div class="flex justify-between pt-1 border-t border-outline-variant">
+                      <span class="text-on-surface-variant">High-Load Alert</span>
+                      <span class="font-mono text-mono-sm text-warning">EMP-09 (2.1 GB)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SUB-AGENT CONTROL CENTRE Quick-Access Bar (Visible on Main Dashboard) -->
+        <section aria-label="Sub-Agent Control Centre Summary" class="bg-surface-container border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-headline-sm" aria-hidden="true">account_tree</span>
+            <span class="font-headline text-label-lg text-on-surface">SUB-AGENT CONTROL CENTRE</span>
+            <span id="subQuickSummary" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Max 3 / Employee · Owner Approval Mandatory</span>
+          </div>
+          <button type="button" onclick="switchWorkspaceTab(&#39;subagents&#39;)" class="px-gutter-md py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container hover:text-on-primary-container">Open Sub-Agent Control Centre</button>
+        </section>
+
+        <!-- Collapsible Secondary Bar -->
+        <details class="bg-surface-container border border-outline-variant rounded-md px-gutter-md py-gutter-sm">
+          <summary class="cursor-pointer font-label text-label-md text-on-surface flex items-center justify-between">
+            <span>Quick Expand: System Health (99.4%), Free-Only Policy (₹0.00) &amp; Secondary Modules</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant">Click to toggle</span>
+          </summary>
+          <div class="pt-gutter-sm mt-gutter-sm border-t border-outline-variant grid grid-cols-3 lg:grid-cols-6 gap-gutter-sm text-body-sm">
+            <div class="p-2 rounded bg-surface-container-low border border-outline-variant"><strong class="text-on-surface block">Training Center</strong><span class="text-on-surface-variant">3 prompt evals</span></div>
+            <div class="p-2 rounded bg-surface-container-low border border-outline-variant"><strong class="text-on-surface block">Skill Library</strong><span class="text-on-surface-variant">28 skills</span></div>
+            <div class="p-2 rounded bg-surface-container-low border border-outline-variant"><strong class="text-on-surface block">Research Hub</strong><span class="text-on-surface-variant">14 briefs</span></div>
+            <div class="p-2 rounded bg-surface-container-low border border-outline-variant"><strong class="text-on-surface block">Communication</strong><span class="text-on-surface-variant">Telegram active</span></div>
+            <div class="p-2 rounded bg-surface-container-low border border-outline-variant"><strong class="text-on-surface block">Reports</strong><span class="text-on-surface-variant">Daily digest</span></div>
+            <div class="p-2 rounded bg-surface-container-low border border-outline-variant"><strong class="text-on-surface block">Workflows</strong><span class="text-on-surface-variant">9 pipelines</span></div>
+          </div>
+        </details>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div id="pauseModal" hidden class="fixed inset-0 z-50 bg-jet-black/80 flex items-center justify-center p-gutter-lg">
+    <div class="bg-surface-container border border-secondary rounded-lg max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md">
+      <h3 class="font-headline text-headline-sm text-on-surface">Confirm Emergency Pause</h3>
+      <p class="font-body text-body-sm text-on-surface-variant">Pause all 20 AI employees immediately? Local files and backups remain untouched.</p>
+      <div class="flex justify-end gap-gutter-sm">
+        <button type="button" onclick="closeModal(&#39;pauseModal&#39;)" class="px-gutter-md py-1 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm text-on-surface">Cancel</button>
+        <button type="button" onclick="closeModal(&#39;pauseModal&#39;)" class="px-gutter-md py-1 rounded bg-secondary text-on-secondary font-label text-label-sm">Confirm Pause</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="createTaskModal" hidden class="fixed inset-0 z-50 bg-jet-black/80 flex items-center justify-center p-gutter-lg">
+    <div class="bg-surface-container border border-outline-variant rounded-lg max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md">
+      <h3 class="font-headline text-headline-sm text-on-surface">Create Owner Task</h3>
+      <input type="text" placeholder="Task title..." class="bg-surface-container-low border border-outline-variant rounded px-gutter-md py-1.5 text-body-sm text-on-surface">
+      <div class="flex justify-end gap-gutter-sm">
+        <button type="button" onclick="closeModal(&#39;createTaskModal&#39;)" class="px-gutter-md py-1 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm text-on-surface">Cancel</button>
+        <button type="button" onclick="closeModal(&#39;createTaskModal&#39;)" class="px-gutter-md py-1 rounded bg-primary text-on-primary font-label text-label-sm">Dispatch</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const employees = [
+      { id: 'EMP-01', name: 'Aria Lin', dept: 'Orchestration', role: 'Chief Orchestrator', status: 'Active', task: 'Routing Q4 intelligence priorities' },
+      { id: 'EMP-02', name: 'Marcus Chen', dept: 'Intelligence', role: 'YouTube Monitor', status: 'Active', task: 'Indexing 14 public AI channels' },
+      { id: 'EMP-03', name: 'Elena Rostova', dept: 'Intelligence', role: 'Instagram Analyst', status: 'Busy', task: 'Parsing reel engagement estimates' },
+      { id: 'EMP-04', name: 'Kaelen Thorne', dept: 'Engineering', role: 'Repo Engineer', status: 'Active', task: 'Awaiting PR approval #418' },
+      { id: 'EMP-05', name: 'Nadia Patel', dept: 'Research', role: 'Trend Synthesizer', status: 'Active', task: 'Compiling local LLM topic cluster' },
+      { id: 'EMP-06', name: 'Liam O’Connor', dept: 'Operations', role: 'Storage Auditor', status: 'Idle', task: 'Scheduled next check at 10:30 AM' },
+      { id: 'EMP-07', name: 'Rhea Vance', dept: 'Intelligence', role: 'Competitor Analyst', status: 'Busy', task: 'Telegram digest awaiting sign-off' },
+      { id: 'EMP-08', name: 'Devon Brooks', dept: 'Engineering', role: 'CI/CD Watcher', status: 'Active', task: 'Monitoring GitHub Actions queue' },
+      { id: 'EMP-09', name: 'Sora Takahashi', dept: 'Intelligence', role: 'X & Threads Scout', status: 'Active', task: 'Scanning public creator threads' },
+      { id: 'EMP-10', name: 'Zara Al-Mansoor', dept: 'Research', role: 'Benchmark Lead', status: 'Busy', task: 'Comparing Ollama vs Gemini latency' },
+      { id: 'EMP-11', name: 'Julian Mercer', dept: 'Operations', role: 'Quota Guardian', status: 'Active', task: 'Enforcing ₹0 Free-Only policy' },
+      { id: 'EMP-12', name: 'Clara Novak', dept: 'Intelligence', role: 'TikTok Tracker', status: 'Active', task: 'Tracking 8 rising AI creators' },
+      { id: 'EMP-13', name: 'Tariq Hassan', dept: 'Engineering', role: 'Database Maintainer', status: 'Active', task: 'Vacuuming local SQLite index' },
+      { id: 'EMP-14', name: 'Maya Lin-Park', dept: 'Research', role: 'Report Writer', status: 'Idle', task: 'Ready for daily owner brief' },
+      { id: 'EMP-15', name: 'Soren Lindqvist', dept: 'Operations', role: 'Backup Operator', status: 'Busy', task: 'Snapshot upload awaiting approval' },
+      { id: 'EMP-16', name: 'Chloe Sterling', dept: 'Intelligence', role: 'LinkedIn & Reddit', status: 'Active', task: 'Monitoring r/LocalLLaMA public posts' },
+      { id: 'EMP-17', name: 'Mateo Silva', dept: 'Engineering', role: 'Integration Sync', status: 'Active', task: 'Polling Altare health endpoint' },
+      { id: 'EMP-18', name: 'Hannah Kim', dept: 'Orchestration', role: 'Workflow QA', status: 'Paused', task: 'Paused by owner schedule' },
+      { id: 'EMP-19', name: 'Victor Kalu', dept: 'Engineering', role: 'Local Inference', status: 'Error', task: 'Ollama timeout — retry queued' },
+      { id: 'EMP-20', name: 'Iris Sterling', dept: 'Operations', role: 'Comms Bridge', status: 'Active', task: 'Maintaining Telegram bot heartbeat' },
+    ];
+
+    const competitors = [
+      { name: 'BuildFast AI', platform: 'YouTube', followers: '412K (Actual)', growth: '+6.4%', latest: 'Local Agents Without Cloud Costs', checked: '10:02 AM', status: 'Monitored' },
+      { name: 'Workflow Studio', platform: 'Instagram', followers: '128K (Actual)', growth: '+3.1%', latest: '5-minute n8n vs SIKE breakdown', checked: '09:44 AM', status: 'Monitored' },
+      { name: 'AgentOps HQ', platform: 'Threads', followers: '64.2K (Est.)', growth: '+11.8%', latest: 'Why single-owner AI teams win', checked: '09:18 AM', status: 'Rising' },
+      { name: 'SynthFlow Labs', platform: 'X', followers: '92.5K (Actual)', growth: '+2.0%', latest: 'Benchmarking 7B models locally', checked: '09:05 AM', status: 'Auth Req' },
+      { name: 'CreatorStack', platform: 'TikTok', followers: '215K (Est.)', growth: '+14.2%', latest: 'Automating YouTube research', checked: '08:50 AM', status: 'New' },
+      { name: 'PromptCraft', platform: 'LinkedIn', followers: 'Unavailable', growth: 'Unavailable', latest: 'Enterprise governance checklist', checked: '08:30 AM', status: 'Monitored' },
+    ];
+
+    function statusClass(s) {
+      if (s === 'Active') return 'bg-success-container text-on-success-container';
+      if (s === 'Busy') return 'bg-primary-container text-on-primary-container';
+      if (s === 'Idle') return 'bg-warning-container text-on-warning-container';
+      if (s === 'Error') return 'bg-error-container text-on-error-container';
+      return 'bg-surface-container-high text-on-surface-variant';
+    }
+
+    function renderEmployees() {
+      const dept = document.getElementById('empDeptFilter').value;
+      const st = document.getElementById('empStatusFilter').value;
+      document.getElementById('employeeTableBody').innerHTML = employees
+        .filter(e => (dept === 'all' || e.dept === dept) && (st === 'all' || e.status === st))
+        .map(e => `
+          <tr class="hover:bg-surface-container-high">
+            <td class="px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">${e.id}</td>
+            <td class="px-gutter-sm py-1.5 font-body text-body-sm text-on-surface font-medium">${e.name}</td>
+            <td class="px-gutter-sm py-1.5 font-body text-body-sm text-on-surface-variant">${e.dept}</td>
+            <td class="px-gutter-sm py-1.5 font-body text-body-sm text-on-surface-variant">${e.role}</td>
+            <td class="px-gutter-sm py-1.5"><span class="px-1.5 py-0.5 rounded font-label text-label-sm ${statusClass(e.status)}">${e.status}</span></td>
+            <td class="px-gutter-sm py-1.5 font-body text-body-sm text-on-surface-variant">${e.task}</td>
+          </tr>
+        `).join('');
+    }
+
+    function renderCompetitors() {
+      const plat = document.getElementById('compPlatformFilter').value;
+      document.getElementById('competitorTableBody').innerHTML = competitors
+        .filter(c => plat === 'all' || c.platform === plat)
+        .map(c => `
+          <tr class="hover:bg-surface-container-high">
+            <td class="px-gutter-sm py-1.5 font-body text-body-sm text-on-surface font-medium">${c.name}</td>
+            <td class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface">${c.platform}</td>
+            <td class="px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface tabular-nums">${c.followers}</td>
+            <td class="px-gutter-sm py-1.5 font-mono text-mono-sm ${c.growth.includes('+') ? 'text-success' : 'text-on-surface-variant'} tabular-nums">${c.growth}</td>
+            <td class="px-gutter-sm py-1.5 font-body text-body-sm text-on-surface-variant">${c.latest}</td>
+            <td class="px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">${c.checked}</td>
+            <td class="px-gutter-sm py-1.5 font-label text-label-sm text-on-surface">${c.status}</td>
+          </tr>
+        `).join('');
+    }
+
+    function switchWorkspaceTab(tab) {
+      document.querySelectorAll('.wpanel').forEach(p => p.hidden = true);
+      document.getElementById('wpanel-' + tab).hidden = false;
+      document.querySelectorAll('.wtab-btn').forEach(b => {
+        b.classList.remove('border-primary', 'text-on-surface');
+        b.classList.add('border-transparent', 'text-on-surface-variant');
+        b.setAttribute('aria-selected', 'false');
+      });
+      const activeBtn = document.getElementById('wtab-' + tab);
+      if (activeBtn) {
+        activeBtn.classList.add('border-primary', 'text-on-surface');
+        activeBtn.classList.remove('border-transparent', 'text-on-surface-variant');
+        activeBtn.setAttribute('aria-selected', 'true');
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).hidden = false; }
+    function closeModal(id) { document.getElementById(id).hidden = true; }
+
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+      const sb = document.getElementById('sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const collapsed = sb.classList.contains('w-14');
+      if (collapsed) {
+        sb.classList.remove('w-14');
+        sb.classList.add('w-56');
+        labels.forEach(l => l.classList.remove('hidden'));
+      } else {
+        sb.classList.remove('w-56');
+        sb.classList.add('w-14');
+        labels.forEach(l => l.classList.add('hidden'));
+      }
+    });
+
+    renderEmployees();
+    renderCompetitors();
+
+    const subAgentsData = {
+      'EMP-09': [
+        { id: 'SUB-09A', name: 'B-Roll Cutter', task: 'Trimming 4K gaming clips', model: 'Ollama · llama3.2', status: 'Working', progress: 68, last: '10:42 AM', ram: '1.1 GB', tokens: '14.2K', cost: '₹0.00' },
+        { id: 'SUB-09B', name: 'Audio Normalizer', task: 'LUFS leveling on draft #12', model: 'Ollama · local-dsp', status: 'Working', progress: 84, last: '10:40 AM', ram: '1.0 GB', tokens: '8.4K', cost: '₹0.00' },
+        { id: 'SUB-09C', name: 'Auto-Caption Sync', task: 'Generate SRT timestamps for Shorts', model: 'Gemini Free Tier', status: 'Awaiting Approval', progress: 0, last: '10:35 AM', ram: '0.6 GB est.', tokens: '0', cost: '₹0.00', reason: 'Batch captioning queue backlog', perms: 'Read draft audio, Write SRT' }
+      ],
+      'EMP-06': [
+        { id: 'SUB-06A', name: 'Hook Variant Writer', task: 'Drafting 5 opening hooks', model: 'Ollama · llama3.2', status: 'Working', progress: 52, last: '10:38 AM', ram: '0.8 GB', tokens: '11.0K', cost: '₹0.00' }
+      ],
+      'EMP-02': [
+        { id: 'SUB-02A', name: 'Shorts Trend Miner', task: 'Scanning rising AI Shorts tags', model: 'Ollama · qwen2.5', status: 'Paused', progress: 40, last: '09:55 AM', ram: '0.4 GB', tokens: '6.1K', cost: '₹0.00' },
+        { id: 'SUB-02B', name: 'Thumbnail Hook Scout', task: 'Extract high-CTR title patterns', model: 'Gemini Free Tier', status: 'Awaiting Approval', progress: 0, last: '10:28 AM', ram: '0.5 GB est.', tokens: '0', cost: '₹0.00', reason: 'Competitor spike detected', perms: 'Read public YouTube metadata' }
+      ],
+      'EMP-19': [
+        { id: 'SUB-19A', name: 'Regression Runner', task: 'Ollama timeout during test #4', model: 'Ollama · llama3.2', status: 'Failed', progress: 22, last: '09:37 AM', ram: '0.7 GB', tokens: '4.3K', cost: '₹0.00' }
+      ]
+    };
+
+    const subActivityEvents = [
+      { time: '10:42 AM', who: 'EMP-09 / SUB-09A', msg: 'Task progress (68%): B-Roll Cutter trimming clips', tone: 'text-primary' },
+      { time: '10:35 AM', who: 'EMP-09 / SUB-09C', msg: 'Approval required before activation', tone: 'text-secondary' },
+      { time: '10:28 AM', who: 'EMP-02 / SUB-02B', msg: 'Approval required: Thumbnail Hook Scout', tone: 'text-secondary' },
+      { time: '10:15 AM', who: 'EMP-06 / SUB-06A', msg: 'Task started: Hook Variant Writer', tone: 'text-success' },
+      { time: '09:37 AM', who: 'EMP-19 / SUB-19A', msg: 'Task failed: Ollama timeout on test #4', tone: 'text-error' },
+      { time: '09:12 AM', who: 'EMP-09', msg: 'Resource notice: Sub-agents at 2.1 GB RAM', tone: 'text-warning' }
+    ];
+
+    let expandedEmpId = 'EMP-09';
+
+    function subBadgeClass(st) {
+      if (st === 'Working') return 'bg-success-container text-on-success-container';
+      if (st === 'Idle') return 'bg-warning-container text-on-warning-container';
+      if (st === 'Awaiting Approval') return 'bg-secondary-container text-on-secondary-container';
+      if (st === 'Failed') return 'bg-error-container text-on-error-container';
+      return 'bg-surface-container-high text-on-surface-variant';
+    }
+
+    function renderSubAgentCentre() {
+      let total = 0, working = 0, idle = 0, paused = 0, pending = 0, failed = 0;
+      const pendingList = [];
+
+      Object.keys(subAgentsData).forEach(empId => {
+        subAgentsData[empId].forEach(s => {
+          total++;
+          if (s.status === 'Working') working++;
+          else if (s.status === 'Idle') idle++;
+          else if (s.status === 'Paused') paused++;
+          else if (s.status === 'Awaiting Approval') { pending++; pendingList.push({ empId, s }); }
+          else if (s.status === 'Failed' || s.status === 'Disabled') failed++;
+        });
+      });
+
+      document.getElementById('subStatTotal').textContent = total;
+      document.getElementById('subStatWorking').textContent = working;
+      document.getElementById('subStatIdle').textContent = idle;
+      document.getElementById('subStatPaused').textContent = paused;
+      document.getElementById('subStatPending').textContent = pending;
+      document.getElementById('subStatFailed').textContent = failed;
+      document.getElementById('subQuickSummary').textContent = `${total} Total · ${working} Working · ${pending} Awaiting Approval · Max 3 / Employee`;
+
+      document.getElementById('subPendingRequests').innerHTML = pendingList.length === 0
+        ? '<p class="text-body-sm text-on-surface-variant">No pending sub-agent approval requests.</p>'
+        : pendingList.map(({ empId, s }) => {
+            const emp = employees.find(e => e.id === empId);
+            return `
+              <div class="bg-surface-container border border-secondary rounded p-gutter-sm flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-headline text-label-md text-on-surface">${s.name} (${s.id})</span>
+                  <span class="font-mono text-mono-sm text-secondary">Req by ${empId} (${emp ? emp.role : ''})</span>
+                </div>
+                <p class="text-body-sm text-on-surface-variant"><strong>Task:</strong> ${s.task} · <strong>Reason:</strong> ${s.reason || 'Workload split'}</p>
+                <p class="font-mono text-mono-sm text-on-surface-variant">${s.model} · ${s.ram} · Perms: ${s.perms || 'Local workspace'}</p>
+                <div class="flex items-center gap-gutter-xs pt-1">
+                  <button type="button" onclick="approveSub('${empId}','${s.id}')" class="px-gutter-sm py-1 rounded bg-primary text-on-primary font-label text-label-sm">Approve</button>
+                  <button type="button" onclick="removeSub('${empId}','${s.id}')" class="px-gutter-sm py-1 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-sm">Reject</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('subEmployeeTableBody').innerHTML = employees.map(e => {
+        const list = subAgentsData[e.id] || [];
+        const w = list.filter(x => x.status === 'Working').length;
+        const p = list.filter(x => x.status === 'Paused').length;
+        const a = list.filter(x => x.status === 'Awaiting Approval').length;
+        const isOpen = expandedEmpId === e.id;
+        const rowStatus = list.length === 0 ? 'No sub-agents' : (a > 0 ? 'Approval Req' : 'Active');
+
+        let html = `
+          <tr onclick="toggleExpandEmp('${e.id}')" class="cursor-pointer hover:bg-surface-container-high ${isOpen ? 'bg-surface-container-high' : ''}">
+            <td class="px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">${e.id}</td>
+            <td class="px-gutter-sm py-1.5 font-body text-on-surface font-medium">${e.name} <span class="text-on-surface-variant">(${e.role})</span></td>
+            <td class="px-gutter-sm py-1.5 font-mono text-mono-sm tabular-nums ${list.length >= 3 ? 'text-warning' : 'text-on-surface'}">${list.length}/3</td>
+            <td class="px-gutter-sm py-1.5 font-mono text-mono-sm text-success tabular-nums">${w}</td>
+            <td class="px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">${p}</td>
+            <td class="px-gutter-sm py-1.5 font-mono text-mono-sm ${a > 0 ? 'text-secondary' : 'text-on-surface-variant'} tabular-nums">${a}</td>
+            <td class="px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">0.4 GB / ${list.length ? (list.length * 0.8).toFixed(1) + ' GB' : '0 GB'}</td>
+            <td class="px-gutter-sm py-1.5 font-label text-label-sm ${a > 0 ? 'text-secondary' : 'text-on-surface-variant'}">${rowStatus}</td>
+          </tr>
+        `;
+
+        if (isOpen) {
+          html += `
+            <tr class="bg-surface-container-low">
+              <td colspan="8" class="p-gutter-sm border-l-2 border-primary">
+                ${list.length === 0
+                  ? `<div class="text-body-sm text-on-surface-variant py-1">No sub-agents assigned to ${e.id} (${e.name}). Limit: 0/3.</div>`
+                  : `<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">` + list.map(s => `
+                      <div class="bg-surface-container border border-outline-variant rounded p-gutter-sm flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="font-headline text-label-md text-on-surface">${s.name} <span class="font-mono text-mono-sm text-on-surface-variant">(${s.id})</span></span>
+                          <span class="px-1.5 py-0.5 rounded font-mono text-mono-sm ${subBadgeClass(s.status)}">${s.status}</span>
+                        </div>
+                        <div class="text-body-sm text-on-surface-variant">Parent: ${e.id} · ${s.task}</div>
+                        <div class="font-mono text-mono-sm text-on-surface-variant">${s.model} · RAM ${s.ram} · Tokens ${s.tokens} · Cost ${s.cost} · ${s.last}</div>
+                        <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="h-full bg-primary" style="width:${s.progress}%"></div></div>
+                        <div class="flex flex-wrap gap-1 pt-1">
+                          ${s.status === 'Awaiting Approval' ? `<button type="button" onclick="approveSub('${e.id}','${s.id}')" class="px-2 py-0.5 rounded bg-primary text-on-primary font-label text-label-sm">Approve</button>` : ''}
+                          ${s.status === 'Working' ? `<button type="button" onclick="setSubStatus('${e.id}','${s.id}','Paused')" class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm">Pause</button>` : ''}
+                          ${s.status === 'Paused' ? `<button type="button" onclick="setSubStatus('${e.id}','${s.id}','Working')" class="px-2 py-0.5 rounded bg-primary text-on-primary font-label text-label-sm">Resume</button>` : ''}
+                          <button type="button" onclick="setSubStatus('${e.id}','${s.id}','Disabled')" class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm">Disable</button>
+                          <button type="button" onclick="removeSub('${e.id}','${s.id}')" class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label text-label-sm">Remove</button>
+                          <button type="button" onclick="alert('Activity & Task History for ${s.id}: ${s.task} (${s.progress}%)')" class="px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant font-label text-label-sm">History</button>
+                        </div>
+                      </div>
+                    `).join('') + `</div>`
+                }
+              </td>
+            </tr>
+          `;
+        }
+        return html;
+      }).join('');
+
+      document.getElementById('subActivityFeed').innerHTML = subActivityEvents.map(ev => `
+        <div class="py-1.5 flex items-start justify-between gap-2">
+          <div><span class="font-mono text-mono-sm text-on-surface-variant block">${ev.who}</span><span class="${ev.tone}">${ev.msg}</span></div>
+          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">${ev.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleExpandEmp(empId) {
+      expandedEmpId = expandedEmpId === empId ? null : empId;
+      renderSubAgentCentre();
+    }
+    function approveSub(empId, subId) {
+      const s = (subAgentsData[empId] || []).find(x => x.id === subId);
+      if (s) { s.status = 'Working'; s.progress = 15; }
+      renderSubAgentCentre();
+    }
+    function setSubStatus(empId, subId, st) {
+      const s = (subAgentsData[empId] || []).find(x => x.id === subId);
+      if (s) s.status = st;
+      renderSubAgentCentre();
+    }
+    function removeSub(empId, subId) {
+      subAgentsData[empId] = (subAgentsData[empId] || []).filter(x => x.id !== subId);
+      renderSubAgentCentre();
+    }
+
+    renderSubAgentCentre();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "SIKE — AI Company Control Center",
+  "description": "Frontend prototype for SIKE, a virtual AI company management interface featuring an interactive isometric office with 20 AI employees, modular dashboard panels, and a mobile owner control centre using demonstration data.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
