@@ -806,7 +806,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-xl border glass-webgl-frame flex flex-col bg-[#151820] ${
+      className={`relative w-full overflow-hidden rounded-xl border glass-webgl-frame flex flex-col bg-[#0c120d] ${
         immersiveMode
           ? 'h-[calc(100vh-56px)]'
           : isFullScreenView
@@ -938,7 +938,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
         <div ref={canvasMountRef} className="w-full h-full select-none" />
 
         {webglError && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#0f1117] p-6 text-center text-xs text-on-surface-variant">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#0c120d] p-6 text-center text-xs text-on-surface-variant">
             {webglError}
           </div>
         )}
@@ -979,12 +979,12 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
             </div>
             <div className="rounded border border-outline-variant/60 bg-surface-container/60 px-2 py-1.5 flex items-center justify-between gap-2 text-[11px]">
               <span className="text-on-surface-variant">Connection</span>
-              <span className="font-mono text-amber-300">{activeServer.connectionStatus}</span>
+              <span className="font-mono text-secondary">{activeServer.connectionStatus}</span>
             </div>
             <div className="text-[11px] text-on-surface-variant">
               {activeServer.demoModeNote}
             </div>
-            <div className="flex items-center justify-end gap-1.5 pt-0.5">
+            <div className="flex flex-wrap items-center justify-end gap-1.5 pt-0.5">
               <button
                 type="button"
                 onClick={() => controlsApiRef.current?.focusServer(activeServer.id)}
@@ -995,9 +995,16 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
               <button
                 type="button"
                 onClick={() => handleCameraPreset('wing')}
-                className="px-2 py-1 rounded border border-primary/50 bg-primary/15 hover:bg-primary/25 text-[11px] text-sky-200"
+                className="px-2 py-1 rounded border border-primary/50 bg-primary/15 hover:bg-primary/25 text-[11px] text-primary"
               >
                 Server Wing
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView('analytics')}
+                className="px-2 py-1 rounded border border-sage-base/50 bg-sage-base/20 hover:bg-sage-base/30 text-[11px] text-on-primary-container"
+              >
+                Analytics
               </button>
             </div>
           </aside>
@@ -1076,7 +1083,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
                 title={autoRotateEnabled ? 'Pause 360° Auto-Rotate' : 'Play 360° Auto-Rotate'}
                 className={`px-2 py-1 rounded border text-[11px] inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
                   autoRotateEnabled
-                    ? 'border-primary/70 bg-primary/20 text-sky-200 font-medium'
+                    ? 'border-primary/70 bg-primary/20 text-primary font-medium'
                     : 'border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -1090,7 +1097,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
 
               {/* Lighting Mood */}
               <div className="inline-flex items-center gap-1">
-                <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <Sun className="w-3.5 h-3.5 text-secondary shrink-0" />
                 <div className="inline-flex items-center rounded border border-outline-variant overflow-hidden">
                   {(Object.keys(LIGHTING_CONFIGS) as LightingPreset[]).map((id) => (
                     <button
@@ -1099,7 +1106,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
                       onClick={() => setLightingPreset(id)}
                       className={`px-2 py-1 text-[11px] whitespace-nowrap ${
                         lightingPreset === id
-                          ? 'bg-amber-500 text-slate-950 font-semibold'
+                          ? 'bg-secondary text-on-secondary font-semibold'
                           : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
                       }`}
                     >
@@ -1111,7 +1118,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
 
               {/* Wind Speed */}
               <label className="inline-flex items-center gap-1.5 text-on-surface-variant whitespace-nowrap">
-                <Wind className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                <Wind className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span className="hidden sm:inline">Wind</span>
                 <input
                   type="range"
@@ -1121,7 +1128,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
                   value={windStrength}
                   onChange={(e) => setWindStrength(Number(e.target.value))}
                   aria-label="Foliage and curtain wind strength"
-                  className="w-16 accent-amber-400"
+                  className="w-16 accent-[#8ec499]"
                 />
               </label>
 
@@ -1131,7 +1138,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
                 onClick={() => setShowRays((v) => !v)}
                 className={`px-2 py-1 rounded border text-[11px] whitespace-nowrap ${
                   showRays
-                    ? 'border-amber-400/70 bg-amber-500/20 text-amber-200'
+                    ? 'border-secondary/60 bg-secondary/15 text-on-secondary-container'
                     : 'border-outline-variant bg-surface-container text-on-surface-variant'
                 }`}
               >
@@ -1147,7 +1154,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
                 title={showLabels ? 'Hide floating role labels' : 'Show floating role labels'}
                 className={`px-2 py-1 rounded border text-[11px] inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
                   showLabels
-                    ? 'border-primary/70 bg-primary/20 text-sky-200 font-medium'
+                    ? 'border-primary/70 bg-primary/20 text-primary font-medium'
                     : 'border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -1160,7 +1167,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
                 className="inline-flex items-center gap-1"
                 title="Preview modular studio expansion bays"
               >
-                <Layers className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <Layers className="w-3.5 h-3.5 text-primary shrink-0" />
                 <div className="inline-flex items-center rounded border border-outline-variant overflow-hidden">
                   {(
                     [
@@ -1175,7 +1182,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
                       onClick={() => setExpansionBays(bay.value)}
                       className={`px-1.5 py-1 text-[11px] whitespace-nowrap transition-colors ${
                         expansionBays === bay.value
-                          ? 'bg-emerald-500 text-slate-950 font-semibold'
+                          ? 'bg-primary text-on-primary font-semibold'
                           : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
                       }`}
                     >
@@ -1194,7 +1201,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
                 title="Camera & keyboard shortcuts"
                 className={`w-6 h-6 rounded border inline-flex items-center justify-center transition-colors ${
                   helpOpen
-                    ? 'border-primary/70 bg-primary/20 text-sky-200'
+                    ? 'border-primary/70 bg-primary/20 text-primary'
                     : 'border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface'
                 }`}
               >

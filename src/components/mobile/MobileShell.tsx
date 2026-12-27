@@ -408,6 +408,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({ renderView }) => {
     { id: 'research', label: 'Research Hub' },
     { id: 'communication', label: 'Communication' },
     { id: 'tools', label: 'AI & Tools Manager' },
+    { id: 'analytics', label: 'Analytics' },
     { id: 'settings', label: 'Settings' },
   ];
 
@@ -421,9 +422,9 @@ export const MobileShell: React.FC<MobileShellProps> = ({ renderView }) => {
           className="flex items-center gap-2 whitespace-nowrap"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="2" y="2" width="20" height="20" rx="5" fill="#08090D" stroke="#168CFF" strokeWidth="1.75" />
-            <path d="M8 15.5L11.2 8.5L13.6 13L16 8.5" stroke="#F1F0F6" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="16.5" cy="15.5" r="1.5" fill="#FF3D91" />
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#0c120d" stroke="#8ec499" strokeWidth="1.75" />
+            <path d="M8 15.5L11.2 8.5L13.6 13L16 8.5" stroke="#edf3ee" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="16.5" cy="15.5" r="1.5" fill="#5e8b69" />
           </svg>
           <span className="font-headline text-sm font-semibold text-on-surface">SIKE</span>
           <span className="text-[11px] font-mono text-on-surface-variant">DEMO</span>

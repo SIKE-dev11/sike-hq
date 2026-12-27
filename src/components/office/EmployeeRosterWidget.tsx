@@ -50,12 +50,12 @@ const STATUS_OPTIONS: EmployeeStatus[] = [
 
 function statusDotColor(status: EmployeeStatus): string {
   const s = status.toLowerCase();
-  if (s.includes('working')) return 'bg-emerald-400';
-  if (s.includes('review')) return 'bg-sky-400';
-  if (s.includes('available')) return 'bg-cyan-400';
-  if (s.includes('wait')) return 'bg-amber-400';
-  if (s.includes('pause')) return 'bg-pink-400';
-  return 'bg-slate-400';
+  if (s.includes('working')) return 'bg-[#8ec499]';
+  if (s.includes('review')) return 'bg-[#b8d8be]';
+  if (s.includes('available')) return 'bg-[#5e8b69]';
+  if (s.includes('wait')) return 'bg-[#d4a96a]';
+  if (s.includes('pause')) return 'bg-[#d87a6f]';
+  return 'bg-[#6f8072]';
 }
 
 export const EmployeeRosterWidget: React.FC<EmployeeRosterWidgetProps> = ({
@@ -217,7 +217,7 @@ export const EmployeeRosterWidget: React.FC<EmployeeRosterWidgetProps> = ({
                     aria-label={isHidden ? `Show ${emp.employeeCode}` : `Hide ${emp.employeeCode}`}
                     className={`w-6 h-6 rounded border flex items-center justify-center ${
                       isHidden
-                        ? 'border-amber-400/60 bg-amber-500/15 text-amber-300'
+                        ? 'border-secondary/60 bg-secondary/15 text-secondary'
                         : 'border-outline-variant bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface'
                     }`}
                   >
@@ -232,7 +232,7 @@ export const EmployeeRosterWidget: React.FC<EmployeeRosterWidgetProps> = ({
                   value={liveStatus}
                   onChange={(e) => onChangeStatus(emp.employeeCode, e.target.value as EmployeeStatus)}
                   aria-label={`Local demo status for ${emp.employeeCode}`}
-                  className="flex-1 h-6 rounded border border-outline-variant/80 bg-[#121722] text-[10px] text-on-surface px-1.5 focus:border-primary"
+                  className="flex-1 h-6 rounded border border-outline-variant/80 bg-[#111913] text-[10px] text-on-surface px-1.5 focus:border-primary"
                 >
                   {STATUS_OPTIONS.map((st) => (
                     <option key={st} value={st}>
@@ -258,7 +258,7 @@ export const EmployeeRosterWidget: React.FC<EmployeeRosterWidgetProps> = ({
                       key={dest.id}
                       type="button"
                       onClick={() => onDispatchEmployee(emp.employeeCode, dest.id)}
-                      className="px-1.5 py-0.5 rounded border border-outline-variant/80 bg-surface-container hover:border-primary/70 hover:text-sky-200 text-[9.5px] font-medium text-on-surface-variant transition-colors"
+                      className="px-1.5 py-0.5 rounded border border-outline-variant/80 bg-surface-container hover:border-primary/70 hover:text-primary text-[9.5px] font-medium text-on-surface-variant transition-colors"
                     >
                       {dest.label}
                     </button>

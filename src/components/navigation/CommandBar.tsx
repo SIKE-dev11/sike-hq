@@ -25,6 +25,7 @@ export const CommandBarModal: React.FC = () => {
     { id: 'approvals', label: 'Approvals Queue' },
     { id: 'activity', label: 'Activity Timeline' },
     { id: 'reports', label: 'Reports' },
+    { id: 'analytics', label: 'Analytics' },
     { id: 'settings', label: 'Settings' },
   ];
 

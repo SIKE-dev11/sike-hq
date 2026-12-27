@@ -13,6 +13,7 @@ export type NavView =
   | 'research'
   | 'communication'
   | 'tools'
+  | 'analytics'
   | 'settings';
 
 export type EmployeeDepartment =

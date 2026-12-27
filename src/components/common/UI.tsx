@@ -46,7 +46,7 @@ export const EmployeeAvatar: React.FC<{
       className={`${dim} rounded-md border border-outline-variant flex items-center justify-center font-headline font-semibold shrink-0 select-none`}
       style={{
         backgroundColor: `${avatar.shirt}24`,
-        color: '#F1F0F6',
+        color: '#edf3ee',
         borderColor: `${avatar.shirt}66`,
       }}
       aria-label={code ? `Employee ${code}` : avatar.initials}

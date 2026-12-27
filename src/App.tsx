@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import {
   Activity,
+  BarChart3,
   Bell,
   BookOpen,
   Brain,
@@ -42,6 +43,7 @@ import { TasksView } from './components/views/TasksView';
 import { ApprovalsView } from './components/views/ApprovalsView';
 import { ActivityView } from './components/views/ActivityView';
 import { ReportsView } from './components/views/ReportsView';
+import { AnalyticsView } from './components/views/AnalyticsView';
 import {
   AiToolsView,
   CommunicationView,
@@ -76,6 +78,7 @@ const SECONDARY_NAV: { id: NavView; label: string; icon: React.ComponentType<{ c
   { id: 'research', label: 'Research Hub', icon: FlaskConical },
   { id: 'communication', label: 'Communication', icon: MessageSquare },
   { id: 'tools', label: 'AI & Tools', icon: Wrench },
+  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -94,6 +97,7 @@ const VIEW_TITLES: Record<NavView, string> = {
   research: 'Research Hub',
   communication: 'Communication',
   tools: 'AI & Tools Manager',
+  analytics: 'Analytics',
   settings: 'Settings',
 };
 
@@ -151,6 +155,8 @@ const SikeAppShell: React.FC = () => {
         return <CommunicationView />;
       case 'tools':
         return <AiToolsView />;
+      case 'analytics':
+        return <AnalyticsView />;
       case 'settings':
         return <SettingsView />;
     }
@@ -198,9 +204,9 @@ const SikeAppShell: React.FC = () => {
                   title="SIKE Dashboard"
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
-                    <rect x="2" y="2" width="20" height="20" rx="5" fill="#08090D" stroke="#168CFF" strokeWidth="1.75" />
-                    <path d="M8 15.5L11.2 8.5L13.6 13L16 8.5" stroke="#F1F0F6" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                    <circle cx="16.5" cy="15.5" r="1.5" fill="#FF3D91" />
+                    <rect x="2" y="2" width="20" height="20" rx="5" fill="#0c120d" stroke="#8ec499" strokeWidth="1.75" />
+                    <path d="M8 15.5L11.2 8.5L13.6 13L16 8.5" stroke="#edf3ee" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                    <circle cx="16.5" cy="15.5" r="1.5" fill="#5e8b69" />
                   </svg>
                   {!sidebarCollapsed && (
                     <span className="font-headline text-sm font-semibold text-on-surface tracking-tight whitespace-nowrap">
