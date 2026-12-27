@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -16,6 +16,8 @@ import {
   FlaskConical,
   GraduationCap,
   LayoutDashboard,
+  LogOut,
+  MailCheck,
   Maximize2,
   MessageSquare,
   Minimize2,
@@ -30,35 +32,92 @@ import {
   Wrench,
 } from 'lucide-react';
 import { SikeProvider, useSike } from './state/SikeContext';
+import { AuthProvider, useAuth } from './state/AuthContext';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { NavView } from './types/sike';
-import { SikeOffice } from './components/office/SikeOffice';
-import { ServerInspectorModal } from './components/office/OfficeDetailsModal';
 import { DashboardView } from './components/dashboard/DashboardView';
-import { ManagePanelsModal } from './components/dashboard/ManagePanelsModal';
-import { EmployeeDirectory } from './components/employees/EmployeeDirectory';
-import { EmployeeProfileDrawer } from './components/employees/EmployeeProfileDrawer';
-import { EmployeeWorkspace } from './components/employees/EmployeeWorkspace';
-import { CentralBrainView } from './components/views/CentralBrainView';
-import { TasksView } from './components/views/TasksView';
-import { ApprovalsView } from './components/views/ApprovalsView';
-import { ActivityView } from './components/views/ActivityView';
-import { ReportsView } from './components/views/ReportsView';
-import { AnalyticsView } from './components/views/AnalyticsView';
-import {
-  AiToolsView,
-  CommunicationView,
-  CompetitorsView,
-  ResearchHubView,
-  SettingsView,
-  SkillLibraryView,
-  TrainingView,
-} from './components/views/SubViews';
-import { CommandBarModal } from './components/navigation/CommandBar';
+import { OfficeSceneSkeleton, ViewSkeleton } from './components/common/LazyPrimitives';
 import {
   MobileHomeContent,
   MobileOfficeContent,
   MobileShell,
 } from './components/mobile/MobileShell';
+
+const AuthScreen = lazy(() =>
+  import('./components/auth/AuthScreen').then((m) => ({ default: m.AuthScreen }))
+);
+
+// Code-split heavy 3D scene and secondary views so initial load stays fast
+const SikeOffice = lazy(() =>
+  import('./components/office/SikeOffice').then((m) => ({ default: m.SikeOffice }))
+);
+const EmployeeDirectory = lazy(() =>
+  import('./components/employees/EmployeeDirectory').then((m) => ({ default: m.EmployeeDirectory }))
+);
+const EmployeeWorkspace = lazy(() =>
+  import('./components/employees/EmployeeWorkspace').then((m) => ({ default: m.EmployeeWorkspace }))
+);
+const CentralBrainView = lazy(() =>
+  import('./components/views/CentralBrainView').then((m) => ({ default: m.CentralBrainView }))
+);
+const TasksView = lazy(() =>
+  import('./components/views/TasksView').then((m) => ({ default: m.TasksView }))
+);
+const ApprovalsView = lazy(() =>
+  import('./components/views/ApprovalsView').then((m) => ({ default: m.ApprovalsView }))
+);
+const ActivityView = lazy(() =>
+  import('./components/views/ActivityView').then((m) => ({ default: m.ActivityView }))
+);
+const ReportsView = lazy(() =>
+  import('./components/views/ReportsView').then((m) => ({ default: m.ReportsView }))
+);
+const AnalyticsView = lazy(() =>
+  import('./components/views/AnalyticsView').then((m) => ({ default: m.AnalyticsView }))
+);
+const CompetitorsView = lazy(() =>
+  import('./components/views/SubViews').then((m) => ({ default: m.CompetitorsView }))
+);
+const TrainingView = lazy(() =>
+  import('./components/views/SubViews').then((m) => ({ default: m.TrainingView }))
+);
+const SkillLibraryView = lazy(() =>
+  import('./components/views/SubViews').then((m) => ({ default: m.SkillLibraryView }))
+);
+const ResearchHubView = lazy(() =>
+  import('./components/views/SubViews').then((m) => ({ default: m.ResearchHubView }))
+);
+const CommunicationView = lazy(() =>
+  import('./components/views/SubViews').then((m) => ({ default: m.CommunicationView }))
+);
+const AiToolsView = lazy(() =>
+  import('./components/views/SubViews').then((m) => ({ default: m.AiToolsView }))
+);
+const SettingsView = lazy(() =>
+  import('./components/views/SubViews').then((m) => ({ default: m.SettingsView }))
+);
+
+// On-demand modals & drawers — loaded and mounted only when opened
+const EmployeeProfileDrawer = lazy(() =>
+  import('./components/employees/EmployeeProfileDrawer').then((m) => ({
+    default: m.EmployeeProfileDrawer,
+  }))
+);
+const ServerInspectorModal = lazy(() =>
+  import('./components/office/OfficeDetailsModal').then((m) => ({
+    default: m.ServerInspectorModal,
+  }))
+);
+const ManagePanelsModal = lazy(() =>
+  import('./components/dashboard/ManagePanelsModal').then((m) => ({
+    default: m.ManagePanelsModal,
+  }))
+);
+const CommandBarModal = lazy(() =>
+  import('./components/navigation/CommandBar').then((m) => ({
+    default: m.CommandBarModal,
+  }))
+);
 
 const PRIMARY_NAV: { id: NavView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -110,7 +169,11 @@ const SikeAppShell: React.FC = () => {
     immersiveMode,
     toggleImmersiveMode,
     setManagePanelsOpen,
+    managePanelsOpen,
     setCommandModalOpen,
+    commandModalOpen,
+    selectedEmployeeCode,
+    selectedServerId,
     workspaceEmployeeCode,
     closeWorkspace,
     approvals,
@@ -120,50 +183,133 @@ const SikeAppShell: React.FC = () => {
     toastMessage,
   } = useSike();
 
+  const { user, signOutUser, resendVerificationEmail, loadingAction } = useAuth();
   const [notifOpen, setNotifOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
 
   const pendingApprovals = approvals.filter((a) => a.status === 'Pending — demo').length;
+  const userInitials = (user?.displayName || user?.email || 'OW')
+    .split(/[\s@._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'OW';
+  const providerLabel = user?.providerLabel || 'Account';
 
   const renderDesktopView = () => {
-    if (workspaceEmployeeCode) return <EmployeeWorkspace />;
+    if (workspaceEmployeeCode) {
+      return (
+        <Suspense fallback={<ViewSkeleton label="Loading employee workspace…" />}>
+          <EmployeeWorkspace />
+        </Suspense>
+      );
+    }
     switch (activeView) {
       case 'dashboard':
         return <DashboardView />;
       case 'office':
-        return <SikeOffice isFullScreenView />;
+        return (
+          <Suspense
+            fallback={<OfficeSceneSkeleton isFullScreenView immersiveMode={immersiveMode} />}
+          >
+            <SikeOffice isFullScreenView />
+          </Suspense>
+        );
       case 'brain':
-        return <CentralBrainView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Central Brain…" />}>
+            <CentralBrainView />
+          </Suspense>
+        );
       case 'employees':
-        return <EmployeeDirectory />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Employees…" />}>
+            <EmployeeDirectory />
+          </Suspense>
+        );
       case 'tasks':
-        return <TasksView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Tasks…" />}>
+            <TasksView />
+          </Suspense>
+        );
       case 'approvals':
-        return <ApprovalsView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Approvals…" />}>
+            <ApprovalsView />
+          </Suspense>
+        );
       case 'activity':
-        return <ActivityView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Activity…" />}>
+            <ActivityView />
+          </Suspense>
+        );
       case 'reports':
-        return <ReportsView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Reports…" />}>
+            <ReportsView />
+          </Suspense>
+        );
       case 'competitors':
-        return <CompetitorsView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Competitor Intel…" />}>
+            <CompetitorsView />
+          </Suspense>
+        );
       case 'training':
-        return <TrainingView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Training Center…" />}>
+            <TrainingView />
+          </Suspense>
+        );
       case 'skills':
-        return <SkillLibraryView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Skill Library…" />}>
+            <SkillLibraryView />
+          </Suspense>
+        );
       case 'research':
-        return <ResearchHubView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Research Hub…" />}>
+            <ResearchHubView />
+          </Suspense>
+        );
       case 'communication':
-        return <CommunicationView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Communication…" />}>
+            <CommunicationView />
+          </Suspense>
+        );
       case 'tools':
-        return <AiToolsView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading AI & Tools…" />}>
+            <AiToolsView />
+          </Suspense>
+        );
       case 'analytics':
-        return <AnalyticsView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Analytics…" />}>
+            <AnalyticsView />
+          </Suspense>
+        );
       case 'settings':
-        return <SettingsView />;
+        return (
+          <Suspense fallback={<ViewSkeleton label="Loading Settings…" />}>
+            <SettingsView />
+          </Suspense>
+        );
     }
   };
 
   const renderMobileView = () => {
-    if (workspaceEmployeeCode) return <EmployeeWorkspace />;
+    if (workspaceEmployeeCode) {
+      return (
+        <Suspense fallback={<ViewSkeleton label="Loading employee workspace…" />}>
+          <EmployeeWorkspace />
+        </Suspense>
+      );
+    }
     switch (activeView) {
       case 'dashboard':
         return <MobileHomeContent />;
@@ -181,6 +327,7 @@ const SikeAppShell: React.FC = () => {
     }
     setActiveView(id);
     setNotifOpen(false);
+    setAccountOpen(false);
   };
 
   return (
@@ -359,7 +506,10 @@ const SikeAppShell: React.FC = () => {
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setNotifOpen((prev) => !prev)}
+                  onClick={() => {
+                    setNotifOpen((prev) => !prev);
+                    setAccountOpen(false);
+                  }}
                   aria-label="Demonstration notifications"
                   className="relative w-8 h-8 rounded-lg border glass-card-static hover:border-primary/40 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
                 >
@@ -396,15 +546,89 @@ const SikeAppShell: React.FC = () => {
                 )}
               </div>
 
-              {/* Owner Menu Placeholder (no auth) */}
-              <button
-                type="button"
-                onClick={() => handleNavClick('settings')}
-                title="Preferences (no authentication connected)"
-                className="w-8 h-8 rounded-lg border border-primary/40 bg-primary-container/80 text-on-primary-container flex items-center justify-center font-headline text-xs font-semibold shrink-0 shadow-sm hover:border-primary transition-colors"
-              >
-                OW
-              </button>
+              {/* Authenticated Account Menu */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountOpen((prev) => !prev);
+                    setNotifOpen(false);
+                  }}
+                  aria-label="Account menu"
+                  aria-expanded={accountOpen}
+                  title={user?.displayName || user?.email || 'Account'}
+                  className="w-8 h-8 rounded-lg border border-primary/40 bg-primary-container/80 text-on-primary-container flex items-center justify-center font-headline text-xs font-semibold shrink-0 shadow-sm hover:border-primary transition-colors overflow-hidden"
+                >
+                  {user?.photoURL ? (
+                    <img
+                      src={user.photoURL}
+                      alt={user.displayName || 'Account avatar'}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    userInitials
+                  )}
+                </button>
+                {accountOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Account menu"
+                    className="absolute right-0 mt-2 w-64 rounded-xl border glass-popover p-3 z-40 flex flex-col gap-2.5"
+                  >
+                    <div className="pb-2 border-b border-white/[0.08] flex flex-col gap-0.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-on-surface truncate">
+                          {user?.displayName || 'SIKE Member'}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded border glass-inset font-mono text-[10px] text-primary shrink-0">
+                          {providerLabel}
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-on-surface-variant truncate">
+                        {user?.email || 'Signed in'}
+                      </span>
+                    </div>
+
+                    {user && !user.emailVerified && (
+                      <button
+                        type="button"
+                        disabled={loadingAction === 'verify'}
+                        onClick={() => void resendVerificationEmail()}
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-secondary/40 bg-secondary-container/45 text-[11px] text-on-secondary-container inline-flex items-center gap-1.5 hover:bg-secondary-container/70 transition-colors disabled:opacity-60"
+                      >
+                        <MailCheck className="w-3.5 h-3.5 shrink-0" />
+                        {loadingAction === 'verify' ? 'Sending email…' : 'Resend verification email'}
+                      </button>
+                    )}
+
+                    <div className="flex flex-col gap-1">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleNavClick('settings')}
+                        className="w-full px-2.5 py-1.5 rounded-lg text-xs text-on-surface hover:bg-white/[0.06] inline-flex items-center gap-2 text-left transition-colors"
+                      >
+                        <Settings className="w-3.5 h-3.5 text-on-surface-variant" />
+                        Settings &amp; Session
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        disabled={loadingAction === 'signout'}
+                        onClick={() => {
+                          setAccountOpen(false);
+                          void signOutUser();
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded-lg text-xs text-on-error-container hover:bg-error-container/50 inline-flex items-center gap-2 text-left transition-colors disabled:opacity-60"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        {loadingAction === 'signout' ? 'Signing out…' : 'Sign Out'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </header>
 
@@ -418,11 +642,13 @@ const SikeAppShell: React.FC = () => {
       {/* ====== MOBILE OWNER CONTROL CENTRE (<md) ====== */}
       <MobileShell renderView={renderMobileView} />
 
-      {/* ====== GLOBAL OVERLAYS ====== */}
-      <EmployeeProfileDrawer />
-      <ServerInspectorModal />
-      <ManagePanelsModal />
-      <CommandBarModal />
+      {/* ====== GLOBAL OVERLAYS (lazy-loaded strictly on demand) ====== */}
+      <Suspense fallback={null}>
+        {selectedEmployeeCode && <EmployeeProfileDrawer />}
+        {selectedServerId && <ServerInspectorModal />}
+        {managePanelsOpen && <ManagePanelsModal />}
+        {commandModalOpen && <CommandBarModal />}
+      </Suspense>
 
       {/* Subtle inline feedback toast (never alert()) */}
       {toastMessage && (
@@ -438,10 +664,44 @@ const SikeAppShell: React.FC = () => {
   );
 };
 
-export default function App() {
+const AuthLoadingFallback: React.FC = () => (
+  <div
+    className="min-h-screen w-full flex flex-col items-center justify-center gap-3"
+    style={{ backgroundColor: '#0c120d' }}
+  >
+    <div className="w-9 h-9 rounded-full border-2 border-primary/25 border-t-primary animate-spin" />
+    <span className="font-headline text-sm tracking-[0.22em] text-primary/90">SIKE</span>
+  </div>
+);
+
+const AuthGate: React.FC = () => {
+  const { user, authReady } = useAuth();
+
+  if (!authReady) {
+    return <AuthLoadingFallback />;
+  }
+
+  if (!user) {
+    return (
+      <Suspense fallback={<AuthLoadingFallback />}>
+        <AuthScreen />
+      </Suspense>
+    );
+  }
+
   return (
     <SikeProvider>
       <SikeAppShell />
     </SikeProvider>
+  );
+};
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <AuthProvider>
+        <AuthGate />
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

@@ -271,7 +271,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
     const width = Math.max(1, mount.clientWidth);
     const height = Math.max(1, mount.clientHeight);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = LIGHTING_CONFIGS.golden.exposure;
@@ -287,7 +287,9 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
     scene.fog = new THREE.FogExp2(initialLight.fogColor, initialLight.fogDensity);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    const roomEnv = new RoomEnvironment();
+    const envTex = pmremGenerator.fromScene(roomEnv, 0.04).texture;
+    roomEnv.dispose();
     scene.environment = envTex;
     pmremGenerator.dispose();
 
@@ -626,15 +628,69 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
 
     let frameId = 0;
     let disposed = false;
+    let isPageVisible = !document.hidden;
+    let isCanvasInView = true;
+    let loopPaused = false;
     const clock = new THREE.Clock();
+
+    function scheduleNext() {
+      if (disposed) return;
+      if (!isPageVisible || !isCanvasInView) {
+        loopPaused = true;
+        return;
+      }
+      loopPaused = false;
+      if (isSoftwareGl) afterDraw(tick);
+      else frameId = requestAnimationFrame(tick);
+    }
+
+    function resumeLoopIfNeeded() {
+      if (disposed || !loopPaused || !isPageVisible || !isCanvasInView) return;
+      loopPaused = false;
+      clock.getDelta(); // Reset delta so paused duration doesn't cause a jump
+      if (isSoftwareGl) afterDraw(tick);
+      else frameId = requestAnimationFrame(tick);
+    }
+
+    const onVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible) {
+        resumeLoopIfNeeded();
+      } else {
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+        loopPaused = true;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const viewObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              const visibleNow = entries.some((entry) => entry.isIntersecting);
+              isCanvasInView = visibleNow;
+              if (visibleNow) {
+                resumeLoopIfNeeded();
+              } else {
+                cancelAnimationFrame(frameId);
+                clearTimeout(frameId);
+                loopPaused = true;
+              }
+            },
+            { threshold: 0.02 }
+          )
+        : null;
+    viewObserver?.observe(mount);
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
-        if (disposed) {
+        if (disposed || !isPageVisible || !isCanvasInView) {
           if (sync) gl.deleteSync(sync);
+          if (!disposed) loopPaused = true;
           return;
         }
         const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
@@ -650,6 +706,10 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
 
     const tick = () => {
       if (disposed) return;
+      if (!isPageVisible || !isCanvasInView) {
+        loopPaused = true;
+        return;
+      }
       const delta = Math.min(0.05, clock.getDelta());
       const elapsed = clock.elapsedTime;
       uniforms.time.value = elapsed;
@@ -738,17 +798,17 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
       controls.update();
       renderer.render(scene, camera);
 
-      if (isSoftwareGl) afterDraw(tick);
-      else frameId = requestAnimationFrame(tick);
+      scheduleNext();
     };
 
-    if (isSoftwareGl) afterDraw(tick);
-    else frameId = requestAnimationFrame(tick);
+    scheduleNext();
 
     return () => {
       disposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      viewObserver?.disconnect();
       ro.disconnect();
       controls.removeEventListener('start', onControlStart);
       controls.removeEventListener('end', onControlEnd);

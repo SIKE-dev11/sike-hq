@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import {
   Building2,
   CheckSquare,
@@ -12,8 +12,12 @@ import {
 } from 'lucide-react';
 import { useSike } from '../../state/SikeContext';
 import { NavView } from '../../types/sike';
-import { SikeOffice } from '../office/SikeOffice';
+import { OfficeSceneSkeleton } from '../common/LazyPrimitives';
 import { EmployeeAvatar, StatusLabel } from '../common/UI';
+
+const LazySikeOffice = lazy(() =>
+  import('../office/SikeOffice').then((m) => ({ default: m.SikeOffice }))
+);
 
 interface MobileShellProps {
   renderView: () => React.ReactNode;
@@ -362,7 +366,9 @@ export const MobileOfficeContent: React.FC = () => {
   const { employees, selectEmployee } = useSike();
   return (
     <div className="flex flex-col gap-4">
-      <SikeOffice compact />
+      <Suspense fallback={<OfficeSceneSkeleton compact />}>
+        <LazySikeOffice compact />
+      </Suspense>
       <section className="bg-surface-container border border-outline-variant rounded-md p-3 flex flex-col gap-2.5">
         <div className="flex items-center justify-between">
           <h2 className="font-headline text-sm font-semibold text-on-surface">

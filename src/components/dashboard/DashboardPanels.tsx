@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import {
   Brain,
   CheckCircle2,
@@ -12,10 +12,14 @@ import {
 } from 'lucide-react';
 import { useSike } from '../../state/SikeContext';
 import { resourceService } from '../../services/sikeServices';
-import { SikeOffice } from '../office/SikeOffice';
+import { DeferredViewportBlock, OfficeSceneSkeleton } from '../common/LazyPrimitives';
 import { EmployeeAvatar, StatusLabel } from '../common/UI';
 import { DashboardPanelId } from '../../types/sike';
 import { SubAgentControlContent } from './SubAgentControlCard';
+
+const LazySikeOffice = lazy(() =>
+  import('../office/SikeOffice').then((m) => ({ default: m.SikeOffice }))
+);
 
 export const DashboardPanelContent: React.FC<{ panelId: DashboardPanelId }> = ({ panelId }) => {
   const {
@@ -108,7 +112,11 @@ export const DashboardPanelContent: React.FC<{ panelId: DashboardPanelId }> = ({
     case 'office-preview':
       return (
         <div className="p-2">
-          <SikeOffice compact />
+          <DeferredViewportBlock fallback={<OfficeSceneSkeleton compact />}>
+            <Suspense fallback={<OfficeSceneSkeleton compact />}>
+              <LazySikeOffice compact />
+            </Suspense>
+          </DeferredViewportBlock>
         </div>
       );
 

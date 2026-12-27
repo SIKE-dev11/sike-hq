@@ -1,15 +1,19 @@
 import React, { useMemo, useState } from 'react';
-import { Search, Send, RotateCcw } from 'lucide-react';
+import { LogOut, MailCheck, RotateCcw, Search, Send, ShieldCheck } from 'lucide-react';
 import { useSike } from '../../state/SikeContext';
+import { useAuth } from '../../state/AuthContext';
 import { resourceService } from '../../services/sikeServices';
 import { DemoSkill } from '../../types/sike';
 import { DemoNoticeBanner, EmptyState, ModalShell, StatusLabel } from '../common/UI';
+import { useProgressiveCount } from '../common/LazyPrimitives';
 
 export const CompetitorsView: React.FC = () => {
   const { competitors, updateCompetitorStatus } = useSike();
   const [plat, setPlat] = useState('All');
 
   const list = competitors.filter((c) => plat === 'All' || c.platform === plat);
+  const { visibleCount, sentinelRef } = useProgressiveCount(list.length, 6, 6);
+  const visibleList = list.slice(0, visibleCount);
 
   return (
     <div className="flex flex-col gap-5">
@@ -39,7 +43,7 @@ export const CompetitorsView: React.FC = () => {
         ))}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
-        {list.map((c) => (
+        {visibleList.map((c) => (
           <article key={c.id} className="glass-panel glass-card border rounded-xl p-4 flex flex-col justify-between gap-3">
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -65,6 +69,9 @@ export const CompetitorsView: React.FC = () => {
           </article>
         ))}
       </div>
+      {visibleCount < list.length && (
+        <div ref={sentinelRef} aria-hidden="true" className="h-4 w-full" />
+      )}
     </div>
   );
 };
@@ -367,18 +374,104 @@ export const SettingsView: React.FC = () => {
     resetDemoState,
   } = useSike();
 
+  const {
+    user,
+    providerName,
+    persistenceMode,
+    loadingAction,
+    notice: authNotice,
+    error: authError,
+    resendVerificationEmail,
+    signOutUser,
+  } = useAuth();
+
   const [confirmReset, setConfirmReset] = useState(false);
+
+  const authProviderLabel = user?.providerLabel || 'Account';
+  const sessionLabel =
+    persistenceMode === 'local'
+      ? 'Persistent local session'
+      : persistenceMode === 'session'
+      ? 'Browser tab session'
+      : 'Transient session';
 
   return (
     <div className="flex flex-col gap-5 max-w-2xl">
       <div>
         <h1 className="font-headline text-[22px] font-semibold text-on-surface">Settings</h1>
         <p className="text-xs text-on-surface-variant mt-0.5">
-          Frontend appearance and layout preferences only (stored locally in browser)
+          Account session and frontend appearance preferences
         </p>
       </div>
 
-      <DemoNoticeBanner text="No account, authentication, password, or backend security settings exist in this frontend prototype." />
+      {/* Account & Session Card */}
+      <div className="glass-panel border rounded-xl p-4 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-lg border border-primary/40 bg-primary-container/80 text-on-primary-container flex items-center justify-center font-headline text-sm font-semibold overflow-hidden shrink-0">
+              {user?.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.displayName || 'Account avatar'}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                (user?.displayName || user?.email || 'OW')
+                  .slice(0, 2)
+                  .toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-on-surface truncate">
+                {user?.displayName || 'SIKE Member'}
+              </p>
+              <p className="text-xs text-on-surface-variant truncate">{user?.email || 'Signed in'}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={loadingAction === 'signout'}
+            onClick={() => void signOutUser()}
+            className="h-9 px-3.5 rounded-lg border border-error/45 bg-error-container/35 hover:bg-error-container/55 text-xs font-medium text-on-error-container inline-flex items-center gap-1.5 transition-colors disabled:opacity-60"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            {loadingAction === 'signout' ? 'Signing out…' : 'Sign Out'}
+          </button>
+        </div>
+
+        <div className="pt-2.5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px] text-on-surface-variant">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
+            {authProviderLabel} · {sessionLabel}
+          </span>
+          {user && !user.emailVerified && (
+            <button
+              type="button"
+              disabled={loadingAction === 'verify'}
+              onClick={() => void resendVerificationEmail()}
+              className="px-2.5 py-1 rounded-md border border-secondary/40 bg-secondary-container/45 text-on-secondary-container inline-flex items-center gap-1 hover:bg-secondary-container/70 transition-colors disabled:opacity-60"
+            >
+              <MailCheck className="w-3.5 h-3.5" />
+              {loadingAction === 'verify' ? 'Sending…' : 'Resend Verification'}
+            </button>
+          )}
+        </div>
+
+        {authNotice && (
+          <p className="text-[11px] text-primary bg-primary-container/50 border border-primary/35 rounded-md px-2.5 py-1.5">
+            {authNotice}
+          </p>
+        )}
+        {authError && (
+          <p className="text-[11px] text-on-error-container bg-error-container/55 border border-error/35 rounded-md px-2.5 py-1.5">
+            {authError}
+          </p>
+        )}
+      </div>
+
+      <DemoNoticeBanner text={`Authentication is routed through the ${providerName} adapter with persistent browser sessions. Dashboard modules and analytics remain frontend preview demo data.`} />
 
       <div className="glass-panel border rounded-xl divide-y divide-white/[0.08]">
         <div className="p-4 flex items-center justify-between gap-4">

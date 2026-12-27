@@ -18,6 +18,7 @@ import { useSike } from '../../state/SikeContext';
 import { DashboardPanelId } from '../../types/sike';
 import { DashboardPanelContent } from './DashboardPanels';
 import { EmptyState } from '../common/UI';
+import { DeferredViewportBlock, ViewSkeleton } from '../common/LazyPrimitives';
 import { formatCompactNumber, HANDLE_ANALYTICS_DATA } from '../../data/handleAnalytics';
 import { CircularGauge, PerformanceLineChart } from '../analytics/AnalyticsCharts';
 
@@ -420,81 +421,83 @@ export const DashboardView: React.FC = () => {
           {subAgentsPanel &&
             renderStandalonePanel(subAgentsPanel, 'sub-agent-control-centre-block')}
 
-          {/* Server Room Handle Analytics Preview (links to full Analytics view directly above Settings) */}
-          <section
-            id="handle-analytics-preview"
-            aria-label="Server Room Handle Analytics"
-            className="w-full glass-panel border rounded-xl overflow-hidden"
-          >
-            <div className="px-4 py-2.5 border-b glass-header flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-baseline gap-2 min-w-0">
-                <h2 className="font-headline text-[13px] font-semibold text-on-surface truncate">
-                  Handle Performance Analytics
-                </h2>
-                <span className="text-[11px] text-on-surface-variant hidden sm:inline">
-                  5 server room handles · Preview metrics
-                </span>
+          {/* Server Room Handle Analytics Preview (deferred until near viewport) */}
+          <DeferredViewportBlock fallback={<ViewSkeleton label="Loading analytics preview…" />}>
+            <section
+              id="handle-analytics-preview"
+              aria-label="Server Room Handle Analytics"
+              className="w-full glass-panel border rounded-xl overflow-hidden"
+            >
+              <div className="px-4 py-2.5 border-b glass-header flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-baseline gap-2 min-w-0">
+                  <h2 className="font-headline text-[13px] font-semibold text-on-surface truncate">
+                    Handle Performance Analytics
+                  </h2>
+                  <span className="text-[11px] text-on-surface-variant hidden sm:inline">
+                    5 server room handles · Preview metrics
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveView('analytics')}
+                  className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1 whitespace-nowrap"
+                >
+                  Open Analytics
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveView('analytics')}
-                className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1 whitespace-nowrap"
-              >
-                Open Analytics
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
 
-            <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-              <div className="lg:col-span-5 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5 gap-2">
-                {HANDLE_ANALYTICS_DATA.map((h) => (
-                  <button
-                    key={h.id}
-                    type="button"
-                    onClick={() => setActiveView('analytics')}
-                    className="p-2 rounded-lg border glass-card-static hover:border-primary/45 transition-colors flex flex-col items-center gap-1"
-                  >
-                    <CircularGauge
-                      value={h.healthGaugePct}
-                      label={h.name}
-                      sublabel={formatCompactNumber(h.summaryDelta['30d'].reachTotal)}
-                      size={66}
-                      strokeWidth={5.5}
-                      accentColor={h.id === 'facebook' ? '#d4a96a' : h.id === 'tiktok' ? '#5e8b69' : '#8ec499'}
-                    />
-                  </button>
-                ))}
+              <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                <div className="lg:col-span-5 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5 gap-2">
+                  {HANDLE_ANALYTICS_DATA.map((h) => (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => setActiveView('analytics')}
+                      className="p-2 rounded-lg border glass-card-static hover:border-primary/45 transition-colors flex flex-col items-center gap-1"
+                    >
+                      <CircularGauge
+                        value={h.healthGaugePct}
+                        label={h.name}
+                        sublabel={formatCompactNumber(h.summaryDelta['30d'].reachTotal)}
+                        size={66}
+                        strokeWidth={5.5}
+                        accentColor={h.id === 'facebook' ? '#d4a96a' : h.id === 'tiktok' ? '#5e8b69' : '#8ec499'}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <div className="lg:col-span-7">
+                  <PerformanceLineChart
+                    series={[
+                      {
+                        id: 'youtube',
+                        name: 'YouTube',
+                        color: '#8ec499',
+                        data: HANDLE_ANALYTICS_DATA[0].series['30d'],
+                      },
+                      {
+                        id: 'instagram',
+                        name: 'Instagram',
+                        color: '#c7dfcb',
+                        data: HANDLE_ANALYTICS_DATA[1].series['30d'],
+                      },
+                      {
+                        id: 'tiktok',
+                        name: 'TikTok',
+                        color: '#5e8b69',
+                        data: HANDLE_ANALYTICS_DATA[2].series['30d'],
+                      },
+                    ]}
+                    metric="reach"
+                    height={165}
+                    showArea
+                    ariaLabel="30-day reach trend across primary server room handles"
+                  />
+                </div>
               </div>
-              <div className="lg:col-span-7">
-                <PerformanceLineChart
-                  series={[
-                    {
-                      id: 'youtube',
-                      name: 'YouTube',
-                      color: '#8ec499',
-                      data: HANDLE_ANALYTICS_DATA[0].series['30d'],
-                    },
-                    {
-                      id: 'instagram',
-                      name: 'Instagram',
-                      color: '#c7dfcb',
-                      data: HANDLE_ANALYTICS_DATA[1].series['30d'],
-                    },
-                    {
-                      id: 'tiktok',
-                      name: 'TikTok',
-                      color: '#5e8b69',
-                      data: HANDLE_ANALYTICS_DATA[2].series['30d'],
-                    },
-                  ]}
-                  metric="reach"
-                  height={165}
-                  showArea
-                  ariaLabel="30-day reach trend across primary server room handles"
-                />
-              </div>
-            </div>
-          </section>
+            </section>
+          </DeferredViewportBlock>
         </>
       )}
     </div>
