@@ -91,7 +91,7 @@ export const AuthScreen: React.FC = () => {
               AI Company Control Center
             </h1>
             <p className="text-xs lg:text-sm text-primary/85 tracking-wide mt-1.5">
-              Autonomous Social Media &amp; AI Workflow Engine
+              Autonomous Social Media &amp; AI Workflow Engine.
             </p>
           </div>
         </section>
