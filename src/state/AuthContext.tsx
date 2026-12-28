@@ -7,22 +7,45 @@ import {
   PersistenceMode,
   PlatformAuthError,
 } from '../services/platform';
+import {
+  BuildSession,
+  checkInternalBuildConfig,
+  clearBuildSession,
+  createBuildSession,
+  SikeBuildConfig,
+  toBuildAuthUser,
+} from '../services/auth/buildConfigCheck';
 
-export type AuthAction = 'google' | 'email-signin' | 'email-signup' | 'reset' | 'verify' | 'signout' | null;
+export type AuthAction =
+  | 'build-check'
+  | 'google'
+  | 'email-signin'
+  | 'email-signup'
+  | 'reset'
+  | 'verify'
+  | 'signout'
+  | null;
+
+export type BuildCheckStatus = 'checking' | 'valid' | 'invalid';
 
 interface AuthContextValue {
   user: AuthUser | null;
+  buildSession: BuildSession | null;
+  buildConfig: SikeBuildConfig | null;
+  buildCheckStatus: BuildCheckStatus;
+  buildCheckReason: string | null;
+  sessionLocked: boolean;
   authReady: boolean;
   providerName: string;
   persistenceMode: PersistenceMode;
   loadingAction: AuthAction;
   error: string | null;
   notice: string | null;
+  postAuthTargetView: 'dashboard' | null;
+  clearPostAuthTargetView: () => void;
   clearMessages: () => void;
+  retryBuildCheck: () => Promise<boolean>;
   signInWithGoogle: () => Promise<boolean>;
-  signInWithEmail: (email: string, password: string) => Promise<boolean>;
-  registerWithEmail: (email: string, password: string, displayName: string) => Promise<boolean>;
-  sendRecoveryEmail: (email: string) => Promise<boolean>;
   resendVerificationEmail: () => Promise<boolean>;
   signOutUser: () => Promise<void>;
 }
@@ -54,26 +77,76 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   const data = dataAdapter ?? defaultServices.data;
   const resolvedProviderName = providerName ?? defaultServices.providerName;
 
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const [providerUser, setProviderUser] = useState<AuthUser | null>(null);
+  const [buildSession, setBuildSession] = useState<BuildSession | null>(null);
+  const [buildConfig, setBuildConfig] = useState<SikeBuildConfig | null>(null);
+  const [buildCheckStatus, setBuildCheckStatus] = useState<BuildCheckStatus>('checking');
+  const [buildCheckReason, setBuildCheckReason] = useState<string | null>(null);
+  const [sessionLocked, setSessionLocked] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [loadingAction, setLoadingAction] = useState<AuthAction>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [postAuthTargetView, setPostAuthTargetView] = useState<'dashboard' | null>(null);
 
   const clearMessages = useCallback(() => {
     setError(null);
     setNotice(null);
   }, []);
 
+  const clearPostAuthTargetView = useCallback(() => {
+    setPostAuthTargetView(null);
+  }, []);
+
+  const runBuildCheck = useCallback(async (redirectToDashboard: boolean): Promise<boolean> => {
+    setBuildCheckStatus('checking');
+    setBuildCheckReason(null);
+    const result = await checkInternalBuildConfig();
+
+    if (result.valid && result.config) {
+      const session = createBuildSession(result.config);
+      setBuildConfig(result.config);
+      setBuildSession(session);
+      setBuildCheckStatus('valid');
+      setSessionLocked(false);
+      if (redirectToDashboard) {
+        setPostAuthTargetView('dashboard');
+      }
+      return true;
+    }
+
+    clearBuildSession();
+    setBuildConfig(null);
+    setBuildSession(null);
+    setBuildCheckStatus('invalid');
+    setBuildCheckReason(result.reason ?? 'Internal configuration is missing or invalid.');
+    return false;
+  }, []);
+
+  // Run automated build configuration check at startup
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      await runBuildCheck(true);
+      if (active) {
+        setAuthReady(true);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [runBuildCheck]);
+
+  // Keep optional external auth adapter listeners synchronized when valid
   useEffect(() => {
     let active = true;
     const unsubscribe = auth.onAuthStateChange((nextUser) => {
       if (!active) return;
-      setUser(nextUser);
-      setAuthReady(true);
-      if (nextUser?.emailVerified) {
+      setProviderUser(nextUser);
+      if (nextUser?.emailVerified && nextUser.provider !== 'build-config') {
         void data.upsertUserProfile(nextUser).catch(() => {
-          // Swallowed intentionally after adapter-level structured logging so session stays usable
+          // Swallowed intentionally after adapter-level structured logging
         });
       }
     });
@@ -84,11 +157,33 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     };
   }, [auth, data]);
 
+  const user = useMemo<AuthUser | null>(() => {
+    if (buildCheckStatus !== 'valid' || sessionLocked) return null;
+    if (providerUser) return providerUser;
+    if (buildSession) return toBuildAuthUser(buildSession);
+    return null;
+  }, [buildCheckStatus, sessionLocked, providerUser, buildSession]);
+
+  const retryBuildCheck = useCallback(async (): Promise<boolean> => {
+    clearMessages();
+    setLoadingAction('build-check');
+    try {
+      return await runBuildCheck(true);
+    } finally {
+      setLoadingAction(null);
+    }
+  }, [clearMessages, runBuildCheck]);
+
   const signInWithGoogle = useCallback(async () => {
     clearMessages();
+    if (buildCheckStatus !== 'valid') {
+      return false;
+    }
     setLoadingAction('google');
     try {
       await auth.signInWithGoogle();
+      setSessionLocked(false);
+      setPostAuthTargetView('dashboard');
       return true;
     } catch (err) {
       const msg = extractUserMessage(err);
@@ -97,82 +192,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     } finally {
       setLoadingAction(null);
     }
-  }, [auth, clearMessages]);
-
-  const signInWithEmail = useCallback(
-    async (email: string, password: string) => {
-      clearMessages();
-      const trimmed = email.trim();
-      if (!trimmed || !password) {
-        setError('Please enter both your email address and password.');
-        return false;
-      }
-      setLoadingAction('email-signin');
-      try {
-        await auth.signInWithEmail(trimmed, password);
-        return true;
-      } catch (err) {
-        const msg = extractUserMessage(err);
-        if (msg) setError(msg);
-        return false;
-      } finally {
-        setLoadingAction(null);
-      }
-    },
-    [auth, clearMessages]
-  );
-
-  const registerWithEmail = useCallback(
-    async (email: string, password: string, displayName: string) => {
-      clearMessages();
-      const trimmedEmail = email.trim();
-      const trimmedName = displayName.trim().slice(0, 120);
-      if (!trimmedEmail || !password) {
-        setError('Please fill in your email and a password.');
-        return false;
-      }
-      if (password.length < 6) {
-        setError('Password must be at least 6 characters.');
-        return false;
-      }
-      setLoadingAction('email-signup');
-      try {
-        await auth.registerWithEmail(trimmedEmail, password, trimmedName || undefined);
-        return true;
-      } catch (err) {
-        const msg = extractUserMessage(err);
-        if (msg) setError(msg);
-        return false;
-      } finally {
-        setLoadingAction(null);
-      }
-    },
-    [auth, clearMessages]
-  );
-
-  const sendRecoveryEmail = useCallback(
-    async (email: string) => {
-      clearMessages();
-      const trimmed = email.trim();
-      if (!trimmed) {
-        setError('Enter the email address associated with your backup account.');
-        return false;
-      }
-      setLoadingAction('reset');
-      try {
-        await auth.sendPasswordReset(trimmed);
-        setNotice(`Password reset link sent to ${trimmed}. Check your inbox and spam folder.`);
-        return true;
-      } catch (err) {
-        const msg = extractUserMessage(err);
-        if (msg) setError(msg);
-        return false;
-      } finally {
-        setLoadingAction(null);
-      }
-    },
-    [auth, clearMessages]
-  );
+  }, [auth, buildCheckStatus, clearMessages]);
 
   const resendVerificationEmail = useCallback(async () => {
     clearMessages();
@@ -195,7 +215,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     clearMessages();
     setLoadingAction('signout');
     try {
-      await auth.signOut();
+      clearBuildSession();
+      setBuildSession(null);
+      setSessionLocked(true);
+      setPostAuthTargetView(null);
+      if (auth.getCurrentUser()) {
+        await auth.signOut();
+      }
     } catch (err) {
       const msg = extractUserMessage(err);
       if (msg) setError(msg);
@@ -207,33 +233,43 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      buildSession,
+      buildConfig,
+      buildCheckStatus,
+      buildCheckReason,
+      sessionLocked,
       authReady,
       providerName: resolvedProviderName,
       persistenceMode: auth.persistenceMode,
       loadingAction,
       error,
       notice,
+      postAuthTargetView,
+      clearPostAuthTargetView,
       clearMessages,
+      retryBuildCheck,
       signInWithGoogle,
-      signInWithEmail,
-      registerWithEmail,
-      sendRecoveryEmail,
       resendVerificationEmail,
       signOutUser,
     }),
     [
       user,
+      buildSession,
+      buildConfig,
+      buildCheckStatus,
+      buildCheckReason,
+      sessionLocked,
       authReady,
       resolvedProviderName,
       auth.persistenceMode,
       loadingAction,
       error,
       notice,
+      postAuthTargetView,
+      clearPostAuthTargetView,
       clearMessages,
+      retryBuildCheck,
       signInWithGoogle,
-      signInWithEmail,
-      registerWithEmail,
-      sendRecoveryEmail,
       resendVerificationEmail,
       signOutUser,
     ]

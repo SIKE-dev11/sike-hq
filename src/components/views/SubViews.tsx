@@ -426,7 +426,15 @@ export const SettingsView: React.FC = () => {
               <p className="text-sm font-semibold text-on-surface truncate">
                 {user?.displayName || 'SIKE Member'}
               </p>
-              <p className="text-xs text-on-surface-variant truncate">{user?.email || 'Signed in'}</p>
+              <p className="text-xs text-on-surface-variant truncate">
+                {user?.email ||
+                  (user?.sessionExpiresAt
+                    ? `Session active until ${new Date(user.sessionExpiresAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}`
+                    : 'Signed in')}
+              </p>
             </div>
           </div>
 
@@ -437,7 +445,7 @@ export const SettingsView: React.FC = () => {
             className="h-9 px-3.5 rounded-lg border border-error/45 bg-error-container/35 hover:bg-error-container/55 text-xs font-medium text-on-error-container inline-flex items-center gap-1.5 transition-colors disabled:opacity-60"
           >
             <LogOut className="w-3.5 h-3.5" />
-            {loadingAction === 'signout' ? 'Signing out…' : 'Sign Out'}
+            {loadingAction === 'signout' ? 'Locking session…' : 'Sign Out / Lock'}
           </button>
         </div>
 
@@ -446,7 +454,10 @@ export const SettingsView: React.FC = () => {
             <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
             {authProviderLabel} · {sessionLabel}
           </span>
-          {user && !user.emailVerified && (
+          {user &&
+            user.provider !== 'build-config' &&
+            user.provider !== 'passcode' &&
+            !user.emailVerified && (
             <button
               type="button"
               disabled={loadingAction === 'verify'}

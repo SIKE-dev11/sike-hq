@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -16,6 +16,7 @@ import {
   FlaskConical,
   GraduationCap,
   LayoutDashboard,
+  Lock,
   LogOut,
   MailCheck,
   Maximize2,
@@ -34,6 +35,7 @@ import {
 import { SikeProvider, useSike } from './state/SikeContext';
 import { AuthProvider, useAuth } from './state/AuthContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { SikeLogo } from './components/common/SikeLogo';
 import { NavView } from './types/sike';
 import { DashboardView } from './components/dashboard/DashboardView';
 import { OfficeSceneSkeleton, ViewSkeleton } from './components/common/LazyPrimitives';
@@ -183,9 +185,24 @@ const SikeAppShell: React.FC = () => {
     toastMessage,
   } = useSike();
 
-  const { user, signOutUser, resendVerificationEmail, loadingAction } = useAuth();
+  const {
+    user,
+    buildSession,
+    postAuthTargetView,
+    clearPostAuthTargetView,
+    signOutUser,
+    resendVerificationEmail,
+    loadingAction,
+  } = useAuth();
   const [notifOpen, setNotifOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+
+  useEffect(() => {
+    if (postAuthTargetView === 'dashboard') {
+      setActiveView('dashboard');
+      clearPostAuthTargetView();
+    }
+  }, [postAuthTargetView, setActiveView, clearPostAuthTargetView]);
 
   const pendingApprovals = approvals.filter((a) => a.status === 'Pending — demo').length;
   const userInitials = (user?.displayName || user?.email || 'OW')
@@ -195,6 +212,12 @@ const SikeAppShell: React.FC = () => {
     .map((p) => p[0]?.toUpperCase() || '')
     .join('') || 'OW';
   const providerLabel = user?.providerLabel || 'Account';
+  const sessionExpiryTime = buildSession
+    ? new Date(buildSession.expiresAt).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : null;
 
   const renderDesktopView = () => {
     if (workspaceEmployeeCode) {
@@ -350,11 +373,7 @@ const SikeAppShell: React.FC = () => {
                   className="flex items-center gap-2 min-w-0"
                   title="SIKE Dashboard"
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
-                    <rect x="2" y="2" width="20" height="20" rx="5" fill="#0c120d" stroke="#8ec499" strokeWidth="1.75" />
-                    <path d="M8 15.5L11.2 8.5L13.6 13L16 8.5" stroke="#edf3ee" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                    <circle cx="16.5" cy="15.5" r="1.5" fill="#5e8b69" />
-                  </svg>
+                  <SikeLogo size={22} />
                   {!sidebarCollapsed && (
                     <span className="font-headline text-sm font-semibold text-on-surface tracking-tight whitespace-nowrap">
                       SIKE
@@ -431,10 +450,10 @@ const SikeAppShell: React.FC = () => {
               </nav>
             </div>
 
-            {/* Honest ₹0 Prototype Policy Footer */}
+            {/* Honest ₹0 Prototype Policy Footer + Synced Active Session Badge */}
             {!sidebarCollapsed && (
               <div className="p-2.5 border-t border-white/[0.08] shrink-0">
-                <div className="glass-card-static border rounded-lg px-2.5 py-2 flex flex-col gap-0.5">
+                <div className="glass-card-static border rounded-lg px-2.5 py-2 flex flex-col gap-1">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="text-on-surface font-medium">Prototype Budget</span>
                     <span className="font-mono text-success tabular-nums">₹0.00</span>
@@ -442,6 +461,17 @@ const SikeAppShell: React.FC = () => {
                   <span className="text-[11px] text-on-surface-variant">
                     Frontend preview · No backend
                   </span>
+                  {user && (
+                    <div className="pt-1 mt-0.5 border-t border-white/[0.08] flex items-center justify-between gap-1.5 text-[10px]">
+                      <span className="inline-flex items-center gap-1 text-emerald-300/90 font-medium truncate">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                        Config verified
+                      </span>
+                      <span className="font-mono text-on-surface-variant whitespace-nowrap tabular-nums">
+                        {buildSession ? buildSession.edition : providerLabel}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -546,6 +576,19 @@ const SikeAppShell: React.FC = () => {
                 )}
               </div>
 
+              {/* Quick Sign Out / Lock Action */}
+              <button
+                type="button"
+                disabled={loadingAction === 'signout'}
+                onClick={() => void signOutUser()}
+                title="Sign Out / Lock session"
+                aria-label="Sign Out / Lock"
+                className="h-8 px-2.5 rounded-lg border glass-card-static hover:border-error/45 hover:bg-error-container/35 text-xs text-on-surface-variant hover:text-on-error-container inline-flex items-center gap-1.5 whitespace-nowrap transition-colors disabled:opacity-60"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline">Lock</span>
+              </button>
+
               {/* Authenticated Account Menu */}
               <div className="relative">
                 <button
@@ -586,11 +629,17 @@ const SikeAppShell: React.FC = () => {
                         </span>
                       </div>
                       <span className="text-[11px] text-on-surface-variant truncate">
-                        {user?.email || 'Signed in'}
+                        {user?.email ||
+                          (sessionExpiryTime
+                            ? `Token active until ${sessionExpiryTime}`
+                            : 'Signed in')}
                       </span>
                     </div>
 
-                    {user && !user.emailVerified && (
+                    {user &&
+                      user.provider !== 'build-config' &&
+                      user.provider !== 'passcode' &&
+                      !user.emailVerified && (
                       <button
                         type="button"
                         disabled={loadingAction === 'verify'}
@@ -623,7 +672,7 @@ const SikeAppShell: React.FC = () => {
                         className="w-full px-2.5 py-1.5 rounded-lg text-xs text-on-error-container hover:bg-error-container/50 inline-flex items-center gap-2 text-left transition-colors disabled:opacity-60"
                       >
                         <LogOut className="w-3.5 h-3.5" />
-                        {loadingAction === 'signout' ? 'Signing out…' : 'Sign Out'}
+                        {loadingAction === 'signout' ? 'Locking session…' : 'Sign Out / Lock'}
                       </button>
                     </div>
                   </div>

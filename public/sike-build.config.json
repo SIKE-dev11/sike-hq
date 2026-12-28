@@ -1,0 +1,12 @@
+{
+  "app": "SIKE",
+  "schemaVersion": 1,
+  "edition": "control-center",
+  "repository": "https://github.com/SIKE-dev11/sike-hq",
+  "integrityTag": "sike-cfg-verified-v1",
+  "features": {
+    "office3d": true,
+    "analytics": true,
+    "persistence": true
+  }
+}

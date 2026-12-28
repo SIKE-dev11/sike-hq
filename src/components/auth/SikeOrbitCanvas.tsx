@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
+const SK_MONOGRAM_SRC = '/assets/aistudio/Gemini_Generated_Image_5527670aae4bd742_7947a268.png';
+
 interface SikeOrbitCanvasProps {
   compact?: boolean;
   label?: string;
@@ -26,12 +28,11 @@ function createGlowTexture(inner: string, mid: string): THREE.CanvasTexture {
 }
 
 /**
- * 3D glowing orbital gyroscope animation with centered SIKE wordmark,
- * crafted in dark olive (#0c120d) and sage green (#5e8b69, #8ec499).
+ * Enlarged 3D faceted green wireframe sphere with glowing orbiting rings and the
+ * sharp metallic SK monogram core cropped seamlessly from the reference artwork.
  */
 export const SikeOrbitCanvas: React.FC<SikeOrbitCanvasProps> = ({
   compact = false,
-  label = 'SIKE',
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
@@ -51,7 +52,6 @@ export const SikeOrbitCanvas: React.FC<SikeOrbitCanvasProps> = ({
         powerPreference: 'high-performance',
       });
     } catch {
-      // If WebGL is unavailable, CSS halo + crisp SIKE typography still renders gracefully
       return;
     }
 
@@ -61,21 +61,21 @@ export const SikeOrbitCanvas: React.FC<SikeOrbitCanvasProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 60);
-    camera.position.set(0, 0.4, compact ? 7.2 : 6.4);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
+    camera.position.set(0, 0.18, compact ? 8.6 : 8.1);
 
-    // Subtle olive-sage lighting rig
-    const ambient = new THREE.AmbientLight('#5e8b69', 0.85);
+    // Emerald & sage lighting rig
+    const ambient = new THREE.AmbientLight('#5e8b69', 0.9);
     scene.add(ambient);
-    const keyLight = new THREE.PointLight('#cfead4', 14, 24);
-    keyLight.position.set(3.5, 4.0, 5.0);
+    const keyLight = new THREE.PointLight('#d8f5e2', 18, 28);
+    keyLight.position.set(4.0, 4.5, 5.5);
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight('#5e8b69', 10, 20);
-    rimLight.position.set(-4.0, -2.5, -3.0);
+    const rimLight = new THREE.PointLight('#34d399', 12, 24);
+    rimLight.position.set(-4.5, -3.0, -3.5);
     scene.add(rimLight);
 
     const root = new THREE.Group();
@@ -83,8 +83,8 @@ export const SikeOrbitCanvas: React.FC<SikeOrbitCanvasProps> = ({
 
     const disposables: { dispose: () => void }[] = [];
 
-    // Procedural additive halo glow behind the central orb
-    const coreGlowTex = createGlowTexture('rgba(142, 196, 153, 0.72)', 'rgba(94, 139, 105, 0.24)');
+    // Large soft additive emerald-sage halo behind the faceted globe
+    const coreGlowTex = createGlowTexture('rgba(142, 196, 153, 0.56)', 'rgba(52, 168, 118, 0.18)');
     const coreGlowMat = new THREE.SpriteMaterial({
       map: coreGlowTex,
       transparent: true,
@@ -92,110 +92,137 @@ export const SikeOrbitCanvas: React.FC<SikeOrbitCanvasProps> = ({
       blending: THREE.AdditiveBlending,
     });
     const coreGlow = new THREE.Sprite(coreGlowMat);
-    coreGlow.scale.set(4.9, 4.9, 1);
+    coreGlow.scale.set(6.8, 6.8, 1);
     root.add(coreGlow);
     disposables.push(coreGlowTex, coreGlowMat);
 
-    // Breathing translucent core sphere
-    const coreGeo = new THREE.IcosahedronGeometry(1.06, 2);
+    // Translucent dark-emerald faceted core body (gives depth behind wireframe)
+    const coreGeo = new THREE.IcosahedronGeometry(1.78, 1);
     const coreMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#1a2b1d'),
-      emissive: new THREE.Color('#2c4f33'),
-      emissiveIntensity: 0.7,
-      roughness: 0.25,
-      metalness: 0.35,
+      color: new THREE.Color('#0d1a12'),
+      emissive: new THREE.Color('#1d442c'),
+      emissiveIntensity: 0.42,
+      roughness: 0.3,
+      metalness: 0.38,
+      flatShading: true,
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.42,
+      depthWrite: false,
     });
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
     root.add(coreMesh);
     disposables.push(coreGeo, coreMat);
 
-    // Delicate inner sage wireframe lattice
-    const wireGeo = new THREE.IcosahedronGeometry(1.13, 1);
-    const wireMat = new THREE.MeshBasicMaterial({
+    // Primary enlarged faceted green wireframe sphere
+    const outerWireGeo = new THREE.IcosahedronGeometry(2.02, 2);
+    const outerWireEdges = new THREE.EdgesGeometry(outerWireGeo);
+    const outerWireMat = new THREE.LineBasicMaterial({
+      color: '#6ee7b7',
+      transparent: true,
+      opacity: 0.34,
+    });
+    const outerWireMesh = new THREE.LineSegments(outerWireEdges, outerWireMat);
+    root.add(outerWireMesh);
+    disposables.push(outerWireGeo, outerWireEdges, outerWireMat);
+
+    // Secondary crisp sage geodesic lattice rotated asymmetrically
+    const innerWireGeo = new THREE.IcosahedronGeometry(1.88, 1);
+    const innerWireMat = new THREE.MeshBasicMaterial({
       color: '#8ec499',
       wireframe: true,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.24,
     });
-    const wireMesh = new THREE.Mesh(wireGeo, wireMat);
-    root.add(wireMesh);
-    disposables.push(wireGeo, wireMat);
+    const innerWireMesh = new THREE.Mesh(innerWireGeo, innerWireMat);
+    root.add(innerWireMesh);
+    disposables.push(innerWireGeo, innerWireMat);
 
-    // Helper for glowing orbital rings + traveling photon nodes
-    const nodeGlowTex = createGlowTexture('rgba(232, 246, 234, 0.95)', 'rgba(142, 196, 153, 0.42)');
+    // Vertex nodes along the faceted sphere intersections
+    const vertexPositions = outerWireGeo.attributes.position.array as Float32Array;
+    const nodeGeo = new THREE.BufferGeometry();
+    nodeGeo.setAttribute('position', new THREE.BufferAttribute(vertexPositions.slice(), 3));
+    const nodePtsMat = new THREE.PointsMaterial({
+      color: '#a7f3d0',
+      size: compact ? 0.055 : 0.068,
+      transparent: true,
+      opacity: 0.65,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const vertexNodes = new THREE.Points(nodeGeo, nodePtsMat);
+    root.add(vertexNodes);
+    disposables.push(nodeGeo, nodePtsMat);
+
+    // Glowing orbital rings + traveling photon nodes encircling the enlarged globe
+    const nodeGlowTex = createGlowTexture('rgba(232, 250, 238, 0.96)', 'rgba(110, 231, 183, 0.44)');
     disposables.push(nodeGlowTex);
 
     const orbitConfigs = [
-      { radius: 1.85, tube: 0.022, color: '#8ec499', tiltX: 1.18, tiltY: 0.22, speed: 0.52, nodes: 2 },
-      { radius: 2.28, tube: 0.017, color: '#5e8b69', tiltX: 0.85, tiltY: -0.78, speed: -0.36, nodes: 2 },
-      { radius: 2.66, tube: 0.012, color: '#cfead4', tiltX: 1.44, tiltY: 1.12, speed: 0.24, nodes: 1 },
+      { radius: 2.38, tube: 0.022, color: '#6ee7b7', tiltX: 1.15, tiltY: 0.34, speed: 0.46, nodes: 2 },
+      { radius: 2.74, tube: 0.017, color: '#8ec499', tiltX: 0.88, tiltY: -0.72, speed: -0.32, nodes: 2 },
+      { radius: 3.06, tube: 0.012, color: '#d8f3df', tiltX: 1.42, tiltY: 1.05, speed: 0.22, nodes: 2 },
     ];
 
-    const ringGroups: { grp: THREE.Group; speed: number; baseTiltX: number; baseTiltY: number }[] = [];
+    const ringGroups: { grp: THREE.Group; speed: number; baseTiltX: number }[] = [];
 
     orbitConfigs.forEach((cfg) => {
       const grp = new THREE.Group();
       grp.rotation.x = cfg.tiltX;
       grp.rotation.y = cfg.tiltY;
 
-      const torusGeo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 14, 128);
+      const torusGeo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 14, 144);
       const torusMat = new THREE.MeshBasicMaterial({
         color: cfg.color,
         transparent: true,
-        opacity: cfg.color === '#cfead4' ? 0.45 : 0.78,
+        opacity: cfg.color === '#d8f3df' ? 0.42 : 0.72,
       });
-      const ringMesh = new THREE.Mesh(torusGeo, torusMat);
-      grp.add(ringMesh);
+      grp.add(new THREE.Mesh(torusGeo, torusMat));
       disposables.push(torusGeo, torusMat);
 
-      // Soft outer halo ribbon
-      const haloGeo = new THREE.TorusGeometry(cfg.radius, cfg.tube * 3.4, 8, 96);
+      const haloGeo = new THREE.TorusGeometry(cfg.radius, cfg.tube * 3.8, 8, 108);
       const haloMat = new THREE.MeshBasicMaterial({
-        color: '#8ec499',
+        color: '#6ee7b7',
         transparent: true,
-        opacity: 0.08,
+        opacity: 0.075,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
       grp.add(new THREE.Mesh(haloGeo, haloMat));
       disposables.push(haloGeo, haloMat);
 
-      // Traveling luminous photon nodes
-      const nodeGeo = new THREE.SphereGeometry(0.068, 12, 12);
-      const nodeMat = new THREE.MeshBasicMaterial({ color: '#e8f6ea' });
+      const beadGeo = new THREE.SphereGeometry(0.068, 12, 12);
+      const beadMat = new THREE.MeshBasicMaterial({ color: '#ecfdf5' });
       const spriteMat = new THREE.SpriteMaterial({
         map: nodeGlowTex,
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
-      disposables.push(nodeGeo, nodeMat, spriteMat);
+      disposables.push(beadGeo, beadMat, spriteMat);
 
       for (let i = 0; i < cfg.nodes; i++) {
         const angle = (i / cfg.nodes) * Math.PI * 2;
         const px = Math.cos(angle) * cfg.radius;
         const py = Math.sin(angle) * cfg.radius;
-        const bead = new THREE.Mesh(nodeGeo, nodeMat);
+        const bead = new THREE.Mesh(beadGeo, beadMat);
         bead.position.set(px, py, 0);
         grp.add(bead);
 
         const glow = new THREE.Sprite(spriteMat);
         glow.position.set(px, py, 0);
-        glow.scale.set(0.55, 0.55, 1);
+        glow.scale.set(0.62, 0.62, 1);
         grp.add(glow);
       }
 
       root.add(grp);
-      ringGroups.push({ grp, speed: cfg.speed, baseTiltX: cfg.tiltX, baseTiltY: cfg.tiltY });
+      ringGroups.push({ grp, speed: cfg.speed, baseTiltX: cfg.tiltX });
     });
 
-    // Ambient floating sage dust field
-    const dustCount = compact ? 70 : 120;
+    // Subtle drifting emerald/sage ambient dust particles
+    const dustCount = compact ? 75 : 135;
     const dustPos = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount; i++) {
-      const r = 2.6 + Math.random() * 3.4;
+      const r = 3.1 + Math.random() * 3.6;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       dustPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -206,9 +233,9 @@ export const SikeOrbitCanvas: React.FC<SikeOrbitCanvasProps> = ({
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
     const dustMat = new THREE.PointsMaterial({
       color: '#8ec499',
-      size: 0.045,
+      size: 0.048,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.5,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -222,8 +249,8 @@ export const SikeOrbitCanvas: React.FC<SikeOrbitCanvasProps> = ({
     const onPointerMove = (e: PointerEvent) => {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      targetRotY = nx * 0.28;
-      targetRotX = ny * 0.18;
+      targetRotY = nx * 0.22;
+      targetRotX = ny * 0.14;
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
@@ -248,25 +275,29 @@ export const SikeOrbitCanvas: React.FC<SikeOrbitCanvasProps> = ({
       const delta = Math.min(0.05, clock.getDelta());
 
       if (!prefersReduced) {
-        coreMesh.rotation.y = elapsed * 0.18;
-        coreMesh.rotation.x = Math.sin(elapsed * 0.35) * 0.15;
-        wireMesh.rotation.y = -elapsed * 0.14;
-        wireMesh.rotation.z = elapsed * 0.09;
-        const pulse = 1 + Math.sin(elapsed * 1.4) * 0.035;
+        coreMesh.rotation.y = elapsed * 0.14;
+        coreMesh.rotation.x = Math.sin(elapsed * 0.28) * 0.12;
+        outerWireMesh.rotation.y = elapsed * 0.11;
+        outerWireMesh.rotation.x = Math.sin(elapsed * 0.24) * 0.09;
+        vertexNodes.rotation.copy(outerWireMesh.rotation);
+        innerWireMesh.rotation.y = -elapsed * 0.13;
+        innerWireMesh.rotation.z = elapsed * 0.08;
+
+        const pulse = 1 + Math.sin(elapsed * 1.25) * 0.025;
         coreMesh.scale.setScalar(pulse);
-        coreGlow.scale.setScalar(4.8 + Math.sin(elapsed * 1.4) * 0.35);
+        coreGlow.scale.setScalar(6.7 + Math.sin(elapsed * 1.25) * 0.35);
 
         ringGroups.forEach((rg, idx) => {
           rg.grp.rotation.z = elapsed * rg.speed;
-          rg.grp.rotation.x = rg.baseTiltX + Math.sin(elapsed * 0.28 + idx) * 0.08;
+          rg.grp.rotation.x = rg.baseTiltX + Math.sin(elapsed * 0.24 + idx) * 0.06;
         });
 
-        dust.rotation.y = elapsed * 0.04;
-        dust.rotation.x = Math.sin(elapsed * 0.12) * 0.05;
+        dust.rotation.y = elapsed * 0.035;
+        dust.rotation.x = Math.sin(elapsed * 0.1) * 0.04;
       }
 
-      root.rotation.x += (targetRotX - root.rotation.x) * Math.min(1, delta * 3.2);
-      root.rotation.y += (targetRotY - root.rotation.y) * Math.min(1, delta * 3.2);
+      root.rotation.x += (targetRotX - root.rotation.x) * Math.min(1, delta * 3.0);
+      root.rotation.y += (targetRotY - root.rotation.y) * Math.min(1, delta * 3.0);
 
       renderer.render(scene, camera);
       frameId = requestAnimationFrame(renderFrame);
@@ -308,36 +339,56 @@ export const SikeOrbitCanvas: React.FC<SikeOrbitCanvasProps> = ({
 
   return (
     <div
-      className={`relative w-full flex items-center justify-center overflow-hidden ${
-        compact ? 'h-48 sm:h-56' : 'h-[360px] lg:h-[480px]'
+      className={`relative w-full flex items-center justify-center overflow-visible ${
+        compact ? 'h-[260px] sm:h-[320px]' : 'h-[420px] lg:h-[520px] xl:h-[580px]'
       }`}
     >
-      {/* Subtle CSS ambient radial glow underneath WebGL for instant paint & fallback */}
+      {/* Ambient emerald-sage halo underneath WebGL */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute w-56 h-56 lg:w-72 lg:h-72 rounded-full opacity-55"
+        className="pointer-events-none absolute w-72 h-72 lg:w-[440px] lg:h-[440px] rounded-full opacity-60"
         style={{
           background:
-            'radial-gradient(circle, rgba(142,196,153,0.34) 0%, rgba(94,139,105,0.14) 44%, rgba(12,18,13,0) 74%)',
+            'radial-gradient(circle, rgba(110,231,183,0.28) 0%, rgba(94,139,105,0.14) 44%, rgba(12,18,13,0) 74%)',
         }}
       />
 
-      {/* Live 3D Orbital Gyroscope */}
+      {/* Live Enlarged 3D Faceted Wireframe Sphere & Orbiting Rings */}
       <div ref={mountRef} className="w-full h-full" />
 
-      {/* Centered luminous SIKE wordmark */}
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span
-          className={`font-headline font-bold text-[#edf3ee] tracking-[0.28em] pl-[0.28em] select-none ${
-            compact ? 'text-2xl sm:text-3xl' : 'text-4xl lg:text-5xl'
+      {/* Centered metallic silver/white SK monogram core from reference artwork */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+      >
+        <div
+          className={`relative rounded-full overflow-hidden ${
+            compact ? 'w-28 h-28 sm:w-36 sm:h-36' : 'w-44 h-44 lg:w-56 lg:h-56 xl:w-64 xl:h-64'
           }`}
           style={{
-            textShadow:
-              '0 0 22px rgba(142, 196, 153, 0.72), 0 0 48px rgba(94, 139, 105, 0.45)',
+            WebkitMaskImage:
+              'radial-gradient(circle at center, #000 50%, rgba(0,0,0,0.68) 64%, transparent 78%)',
+            maskImage:
+              'radial-gradient(circle at center, #000 50%, rgba(0,0,0,0.68) 64%, transparent 78%)',
+            mixBlendMode: 'screen',
           }}
         >
-          {label}
-        </span>
+          <img
+            src={SK_MONOGRAM_SRC}
+            alt="SIKE SK monogram"
+            draggable={false}
+            decoding="async"
+            className="absolute max-w-none select-none pointer-events-none"
+            style={{
+              width: '290%',
+              height: '290%',
+              left: '50%',
+              top: '50%',
+              transform: 'translate(-50%, -42%)',
+              filter: 'brightness(1.36) contrast(1.24) saturate(0.72) drop-shadow(0 0 18px rgba(142,196,153,0.5))',
+            }}
+          />
+        </div>
       </div>
     </div>
   );
