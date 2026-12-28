@@ -455,6 +455,7 @@ export const SettingsView: React.FC = () => {
             {authProviderLabel} · {sessionLabel}
           </span>
           {user &&
+            user.provider !== 'credentials' &&
             user.provider !== 'build-config' &&
             user.provider !== 'passcode' &&
             !user.emailVerified && (

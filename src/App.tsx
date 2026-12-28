@@ -187,7 +187,6 @@ const SikeAppShell: React.FC = () => {
 
   const {
     user,
-    buildSession,
     postAuthTargetView,
     clearPostAuthTargetView,
     signOutUser,
@@ -212,8 +211,8 @@ const SikeAppShell: React.FC = () => {
     .map((p) => p[0]?.toUpperCase() || '')
     .join('') || 'OW';
   const providerLabel = user?.providerLabel || 'Account';
-  const sessionExpiryTime = buildSession
-    ? new Date(buildSession.expiresAt).toLocaleTimeString([], {
+  const sessionExpiryTime = user?.sessionExpiresAt
+    ? new Date(user.sessionExpiresAt).toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
       })
@@ -465,10 +464,10 @@ const SikeAppShell: React.FC = () => {
                     <div className="pt-1 mt-0.5 border-t border-white/[0.08] flex items-center justify-between gap-1.5 text-[10px]">
                       <span className="inline-flex items-center gap-1 text-emerald-300/90 font-medium truncate">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                        Config verified
+                        Session active
                       </span>
                       <span className="font-mono text-on-surface-variant whitespace-nowrap tabular-nums">
-                        {buildSession ? buildSession.edition : providerLabel}
+                        {providerLabel}
                       </span>
                     </div>
                   )}
@@ -637,6 +636,7 @@ const SikeAppShell: React.FC = () => {
                     </div>
 
                     {user &&
+                      user.provider !== 'credentials' &&
                       user.provider !== 'build-config' &&
                       user.provider !== 'passcode' &&
                       !user.emailVerified && (

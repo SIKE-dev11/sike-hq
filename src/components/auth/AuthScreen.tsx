@@ -6,7 +6,6 @@ import {
   EyeOff,
   Github,
   Lock,
-  RefreshCw,
   ShieldAlert,
   ShieldCheck,
   User,
@@ -17,34 +16,25 @@ import { OFFICIAL_REPO_URL } from '../../services/auth/buildConfigCheck';
 import { SikeOrbitCanvas } from './SikeOrbitCanvas';
 
 export const AuthScreen: React.FC = () => {
-  const {
-    buildCheckStatus,
-    buildCheckReason,
-    loadingAction,
-    error,
-    notice,
-    retryBuildCheck,
-  } = useAuth();
+  const { signInWithCredentials, loadingAction } = useAuth();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [manualRecoveryOpen, setManualRecoveryOpen] = useState(false);
+  const [accessModalOpen, setAccessModalOpen] = useState(false);
 
   const repoLinkRef = useRef<HTMLAnchorElement | null>(null);
-  const busy = loadingAction === 'build-check' || buildCheckStatus === 'checking';
-  const configInvalid = buildCheckStatus === 'invalid';
-  const showRecoveryModal = configInvalid || manualRecoveryOpen;
+  const busy = loadingAction === 'credentials';
 
   useEffect(() => {
-    if (!showRecoveryModal) return;
+    if (!accessModalOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     repoLinkRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !configInvalid) {
-        setManualRecoveryOpen(false);
+      if (e.key === 'Escape') {
+        setAccessModalOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -52,11 +42,14 @@ export const AuthScreen: React.FC = () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [showRecoveryModal, configInvalid]);
+  }, [accessModalOpen]);
 
-  const handleCredentialSubmit = (e: React.FormEvent) => {
+  const handleCredentialSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setManualRecoveryOpen(true);
+    const ok = await signInWithCredentials(username, password);
+    if (!ok) {
+      setAccessModalOpen(true);
+    }
   };
 
   return (
@@ -103,38 +96,19 @@ export const AuthScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* Right: Glassmorphic Session Locked Login Card positioned to the right */}
+        {/* Right: Glassmorphic Session Locked Login Card */}
         <section
-          aria-label="SIKE login and session status"
+          aria-label="SIKE login"
           className="lg:col-span-5 xl:col-span-4 w-full max-w-md mx-auto lg:ml-auto lg:mr-0 glass-panel border rounded-2xl p-6 sm:p-7 flex flex-col gap-5"
         >
           <div className="flex flex-col gap-1">
             <h2 className="font-headline text-lg font-semibold text-on-surface">
-              {configInvalid ? 'Configuration Required' : 'Session Locked'}
+              Session Locked
             </h2>
             <p className="text-xs text-on-surface-variant leading-relaxed">
-              {configInvalid
-                ? 'The built-in configuration file could not be verified. Download the official repository to restore access.'
-                : 'Sign in with your configured credentials or re-run the automated build check to unlock the dashboard.'}
+              Sign in with your username and password to access the dashboard.
             </p>
           </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="rounded-lg border border-error/45 bg-error-container/75 px-3 py-2 text-xs text-on-error-container leading-relaxed"
-            >
-              {error}
-            </div>
-          )}
-          {notice && (
-            <div
-              role="status"
-              className="rounded-lg border border-primary/45 bg-primary-container/75 px-3 py-2 text-xs text-on-primary-container leading-relaxed"
-            >
-              {notice}
-            </div>
-          )}
 
           {/* Username & Password Form */}
           <form onSubmit={handleCredentialSubmit} className="flex flex-col gap-3.5" noValidate>
@@ -189,46 +163,27 @@ export const AuthScreen: React.FC = () => {
               disabled={busy}
               className="mt-1 h-11 px-4 rounded-xl glass-btn-primary text-on-primary text-sm font-semibold inline-flex items-center justify-center gap-2 transition-opacity disabled:opacity-60 cursor-pointer"
             >
-              <ArrowRight className="w-4 h-4" />
-              <span>Sign In</span>
+              {busy ? (
+                <span className="w-4 h-4 rounded-full border-2 border-on-primary/30 border-t-on-primary animate-spin" />
+              ) : (
+                <ArrowRight className="w-4 h-4" />
+              )}
+              <span>{busy ? 'Signing In…' : 'Sign In'}</span>
             </button>
           </form>
-
-          {/* Subtle divider + automated build check unlock */}
-          <div className="flex items-center gap-3 text-[11px] text-on-surface-variant">
-            <span className="h-px flex-1 bg-white/[0.09]" />
-            <span>Automated build check</span>
-            <span className="h-px flex-1 bg-white/[0.09]" />
-          </div>
-
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void retryBuildCheck()}
-            className="h-10 px-4 rounded-xl border border-primary/40 bg-[#18241b]/90 hover:bg-[#1f3023] hover:border-primary/70 text-xs font-medium text-on-surface inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-primary ${busy ? 'animate-spin' : ''}`} />
-            <span>{busy ? 'Verifying Build Config…' : 'Verify Build & Enter Dashboard'}</span>
-          </button>
 
           <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2 text-[11px] text-on-surface-variant">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
-              Automated startup check
+              Persistent session on sign-in
             </span>
-            <span className="font-mono text-emerald-300/90">
-              {buildCheckStatus === 'valid'
-                ? 'Verified'
-                : buildCheckStatus === 'checking'
-                ? 'Checking…'
-                : 'Blocked'}
-            </span>
+            <span className="font-mono text-emerald-300/90">Locked</span>
           </div>
         </section>
       </div>
 
-      {/* Prominent Recovery Overlay Modal (config invalid OR manual login attempted) */}
-      {showRecoveryModal && (
+      {/* Exact Untouched 'Access Configuration Required' Popup Modal */}
+      {accessModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
@@ -236,8 +191,8 @@ export const AuthScreen: React.FC = () => {
           aria-describedby="config-recovery-desc"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#060a07]/82 backdrop-blur-md"
           onClick={(e) => {
-            if (!configInvalid && e.target === e.currentTarget) {
-              setManualRecoveryOpen(false);
+            if (e.target === e.currentTarget) {
+              setAccessModalOpen(false);
             }
           }}
         >
@@ -248,16 +203,14 @@ export const AuthScreen: React.FC = () => {
                 '0 24px 64px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(142, 196, 153, 0.14), inset 0 1px 0 rgba(208, 232, 212, 0.12)',
             }}
           >
-            {!configInvalid && (
-              <button
-                type="button"
-                onClick={() => setManualRecoveryOpen(false)}
-                aria-label="Close modal"
-                className="absolute right-4 top-4 w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-white/[0.08] transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setAccessModalOpen(false)}
+              aria-label="Close modal"
+              className="absolute right-4 top-4 w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-white/[0.08] transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
 
             <div className="flex items-start gap-3.5 pr-8">
               <div className="w-11 h-11 rounded-xl border border-primary/45 bg-primary-container/70 flex items-center justify-center shrink-0">
@@ -268,7 +221,7 @@ export const AuthScreen: React.FC = () => {
                   id="config-recovery-title"
                   className="font-headline text-base sm:text-lg font-semibold text-on-surface"
                 >
-                  {configInvalid ? 'Internal Configuration Invalid' : 'Access Configuration Required'}
+                  Access Configuration Required
                 </h3>
                 <p
                   id="config-recovery-desc"
@@ -279,37 +232,19 @@ export const AuthScreen: React.FC = () => {
               </div>
             </div>
 
-            {configInvalid && buildCheckReason && (
-              <div className="rounded-lg border border-error/35 bg-error-container/45 px-3 py-2 text-[11px] text-on-error-container leading-relaxed">
-                {buildCheckReason}
-              </div>
-            )}
-
             <div className="rounded-xl border border-white/[0.08] bg-black/25 px-3.5 py-2.5 flex items-center gap-2.5 text-[11px] text-on-surface-variant font-mono break-all">
               <Github className="w-4 h-4 text-primary shrink-0" />
               <span>https://github.com/SIKE-dev11/sike-hq</span>
             </div>
 
             <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-1">
-              {configInvalid ? (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void retryBuildCheck()}
-                  className="h-10 px-4 rounded-xl border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-on-surface inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} />
-                  <span>Retry Check</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setManualRecoveryOpen(false)}
-                  className="h-10 px-4 rounded-xl border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-on-surface transition-colors cursor-pointer"
-                >
-                  Close
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setAccessModalOpen(false)}
+                className="h-10 px-4 rounded-xl border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-on-surface transition-colors cursor-pointer"
+              >
+                Close
+              </button>
               <a
                 ref={repoLinkRef}
                 href={OFFICIAL_REPO_URL}

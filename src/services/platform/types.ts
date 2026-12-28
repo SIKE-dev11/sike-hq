@@ -5,7 +5,14 @@
  * backend (currently Firebase) can be swapped for another platform without modifying UI code.
  */
 
-export type AuthProviderKind = 'google' | 'email' | 'build-config' | 'passcode' | 'multi' | 'unknown';
+export type AuthProviderKind =
+  | 'google'
+  | 'email'
+  | 'credentials'
+  | 'build-config'
+  | 'passcode'
+  | 'multi'
+  | 'unknown';
 
 export type PersistenceMode = 'local' | 'session' | 'none';
 
