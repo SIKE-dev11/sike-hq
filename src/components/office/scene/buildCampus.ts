@@ -24,7 +24,7 @@ import {
   buildIndoorWalkwaysAndCrosswalks,
   createCharacterSharedGeos,
 } from './buildCharactersAndPaths';
-import { buildUrbanOfficeCampus } from './buildUrbanCampus';
+import type { UrbanCampusHandles } from './buildUrbanCampus';
 import {
   AvatarAgent,
   AvatarLocomotionSystem,
@@ -34,6 +34,36 @@ import {
   computeStudioDimensions,
   DEFAULT_STUDIO_LAYOUT,
 } from './studioLayoutConfig';
+import {
+  EMPLOYEE_MODULE_LABELS,
+  EMPLOYEE_ZONE_MAP,
+  StreamableZoneId,
+  ZONE_META_BY_ID,
+} from './zoneConfig';
+import {
+  computeLodTier,
+  createInstancedWorkstations,
+  InstancedWorkstationEntry,
+  InstancedWorkstationHandles,
+  LodTier,
+} from './officeLodAndInstancing';
+import { ZoneStreamingManager, ZoneStreamingSnapshot } from './zoneStreaming';
+import {
+  HardwareProfile,
+  HydrationPhase,
+  scheduleHydrationWave,
+} from './useAdaptiveLoader';
+
+export interface CampusBuildOptions {
+  /** Initial room focused via 2D Layout Mode quick-jump (mounts first before background streaming). */
+  initialFocusZone?: StreamableZoneId | null;
+  /** Detected device profile controlling staggered wave size & scheduling strategy. */
+  hardwareProfile?: HardwareProfile;
+  /** Callback fired after any deferred zone finishes streaming in (used to refresh frozen shadows). */
+  onZoneMounted?: (zoneId: StreamableZoneId) => void;
+  /** Callback fired after each staggered avatar hydration wave finishes. */
+  onHydrationProgress?: (loadedRoles: number, totalRoles: number, phase: HydrationPhase) => void;
+}
 
 export interface CampusBuildResult {
   interactiveTargets: THREE.Object3D[];
@@ -47,37 +77,21 @@ export interface CampusBuildResult {
   volumetricGroup: THREE.Group;
   dustPoints: THREE.Points;
   locomotion: AvatarLocomotionSystem;
+  zoneManager: ZoneStreamingManager;
   updateServerAnimations: (elapsed: number, reducedMotion: boolean) => void;
+  updateLodAndStreaming: (camera: THREE.Camera, delta: number, nowMs: number) => void;
+  getStreamingSnapshot: () => ZoneStreamingSnapshot;
+  getLodCounts: () => { lod0: number; lod1: number; lod2: number };
   setExpansionBays: (bays: 0 | 1 | 2) => void;
   applyUrbanMood: (preset: 'golden' | 'dusk' | 'noon') => void;
+  evictDistantZones: (camera: THREE.Camera) => StreamableZoneId[];
   dispose: () => void;
 }
 
 /**
  * Spatial module assignment label for each employee shown inside the Roster Management Widget.
  */
-export const EMPLOYEE_MODULE_LABELS: Record<string, string> = {
-  E01: 'Central Brain Corner Hub',
-  E18: 'Central Brain Corner Hub',
-  E02: 'Creative & Intel Studio',
-  E03: 'Creative & Intel Studio',
-  E04: 'Creative & Intel Studio',
-  E05: 'Creative & Intel Studio',
-  E06: 'Creative & Intel Studio',
-  E07: 'Creative & Intel Studio',
-  E08: 'Server & Operations Wing',
-  E09: 'Server & Operations Wing',
-  E10: 'Server & Operations Wing',
-  E19: 'Server & Operations Wing',
-  E20: 'Server & Operations Wing',
-  E11: 'Main Open Floor',
-  E12: 'Main Open Floor',
-  E13: 'Main Open Floor',
-  E14: 'Main Open Floor',
-  E15: 'Main Open Floor',
-  E16: 'Main Open Floor',
-  E17: 'Main Open Floor',
-};
+export { EMPLOYEE_MODULE_LABELS } from './zoneConfig';
 
 /**
  * Refined indoor coordinates (y = 0.0):
@@ -121,7 +135,8 @@ export function buildSikeCampus(
   employees: Employee[],
   socialServers: SocialServerStation[],
   isSoftwareGl: boolean,
-  maxAnisotropy: number
+  maxAnisotropy: number,
+  options?: CampusBuildOptions
 ): CampusBuildResult {
   const disposables: { dispose: () => void }[] = [];
   const track = <T extends { dispose: () => void }>(item: T): T => {
@@ -136,9 +151,15 @@ export function buildSikeCampus(
   const serverHighlights = new Map<string, THREE.Mesh>();
   const serverPositions = new Map<string, [number, number, number]>();
   const avatarAgents: AvatarAgent[] = [];
+  const workstationBatches = new Map<StreamableZoneId, InstancedWorkstationHandles>();
+  const serverDetailMeshes: THREE.Object3D[] = [];
+  let activeUrbanMood: 'golden' | 'dusk' | 'noon' = 'golden';
+  let activeExpansionBays: 0 | 1 | 2 = 0;
 
-  // ====== 1. SURROUNDING 3D URBAN OFFICE CAMPUS ======
-  const urban = buildUrbanOfficeCampus(scene, uniforms, maxAnisotropy, track);
+  // ====== 1. DEFERRED URBAN CAMPUS STATE (LOADED VIA DYNAMIC IMPORT) ======
+  let urbanHandles: UrbanCampusHandles | null = null;
+  let urbanMountRoot: THREE.Group | null = null;
+  const urbanGroupPromise = { current: null as Promise<THREE.Object3D | null> | null };
 
   // ====== 2. SHARED PBR MATERIAL LIBRARY (POLISHED LIGHT TERRAZZO & IMPERFECTIONS) ======
   const stoneTex = createStoneTileTextures(maxAnisotropy, 8, 6);
@@ -327,6 +348,18 @@ export function buildSikeCampus(
     baseCap.position.set(cx, 0.07, cz);
     scene.add(baseCap);
     colEntries.push({ col, baseCap, baseX: cx, baseZ: cz });
+  });
+
+  // Zone containers for frustum-aware lazy streaming & clean fade-in/eviction
+  const zoneGroups: Record<'brain' | 'creative' | 'openfloor' | 'serverwing', THREE.Group> = {
+    brain: new THREE.Group(),
+    creative: new THREE.Group(),
+    openfloor: new THREE.Group(),
+    serverwing: new THREE.Group(),
+  };
+  Object.entries(zoneGroups).forEach(([id, grp]) => {
+    grp.name = `zone-${id}`;
+    grp.visible = false;
   });
 
   // Subtle muted zone inlays (light warm architectural tones)
@@ -545,18 +578,25 @@ export function buildSikeCampus(
   const brainZ = -7.8;
 
   // Sleek L-shaped glass partitioning enclosing the corner hub with clear doorway opening
-  const addGlassPartition = (x: number, z: number, w: number, d: number, h = 2.65) => {
+  const addGlassPartition = (
+    parent: THREE.Object3D,
+    x: number,
+    z: number,
+    w: number,
+    d: number,
+    h = 2.65
+  ) => {
     const base = new THREE.Mesh(track(new THREE.BoxGeometry(w, 0.32, d)), darkMetalMat);
     base.position.set(x, 0.16, z);
     base.castShadow = true;
-    scene.add(base);
+    parent.add(base);
     const glass = new THREE.Mesh(track(new THREE.BoxGeometry(w, h - 0.42, d)), partitionGlassMat);
     glass.position.set(x, 0.32 + (h - 0.42) / 2, z);
     glass.renderOrder = 3;
-    scene.add(glass);
+    parent.add(glass);
     const cap = new THREE.Mesh(track(new THREE.BoxGeometry(w + 0.04, 0.09, d + 0.04)), darkMetalMat);
     cap.position.set(x, h, z);
-    scene.add(cap);
+    parent.add(cap);
   };
 
   // Helper: Composite multi-part double-sided illuminated 3D architectural signage
@@ -639,19 +679,19 @@ export function buildSikeCampus(
   };
 
   // East glass partition wall & partial south glass wall leaving wide entrance at (-11.2, -3.7)
-  addGlassPartition(-6.15, -7.8, 0.1, 8.2, 2.85);
-  addGlassPartition(-14.2, -3.7, 4.1, 0.1, 2.85);
-  addGlassPartition(-7.9, -3.7, 3.4, 0.1, 2.85);
+  addGlassPartition(zoneGroups.brain, -6.15, -7.8, 0.1, 8.2, 2.85);
+  addGlassPartition(zoneGroups.brain, -14.2, -3.7, 4.1, 0.1, 2.85);
+  addGlassPartition(zoneGroups.brain, -7.9, -3.7, 3.4, 0.1, 2.85);
 
   // Structural header lintel & twin stanchions grounding the prominent "SIKE BRAIN" 3D signage
   const brainLintel = new THREE.Mesh(track(new THREE.BoxGeometry(5.6, 0.14, 0.2)), darkMetalMat);
   brainLintel.position.set(-11.2, 2.86, -3.7);
   brainLintel.castShadow = true;
-  scene.add(brainLintel);
+  zoneGroups.brain.add(brainLintel);
   [-12.95, -9.45].forEach((sx) => {
     const post = new THREE.Mesh(track(new THREE.CylinderGeometry(0.045, 0.045, 0.92, 8)), darkMetalMat);
     post.position.set(sx, 3.3, -3.7);
-    scene.add(post);
+    zoneGroups.brain.add(post);
   });
 
   const brainSign = build3DArchitecturalSign(
@@ -664,7 +704,7 @@ export function buildSikeCampus(
   brainSign.position.set(-11.2, 3.82, -3.7);
   // Subtle upward pitch so "SIKE BRAIN" stays razor-crisp from elevated bird's-eye camera presets
   brainSign.rotation.x = -0.16;
-  scene.add(brainSign);
+  zoneGroups.brain.add(brainSign);
 
   // Corner dais + Fresnel holographic SIKE Brain orb + counter-rotating brass gimbals
   brainHubGroup.position.set(brainX, 0, brainZ);
@@ -720,33 +760,33 @@ export function buildSikeCampus(
   brainProxy.userData = { kind: 'brain', id: 'brain', label: 'SIKE Central Brain — Click to inspect' };
   brainHubGroup.add(brainProxy);
   interactiveTargets.push(brainProxy);
-  scene.add(brainHubGroup);
+  zoneGroups.brain.add(brainHubGroup);
 
   // ====== 8. DEDICATED RIGHT SIDE WING: SOCIAL MEDIA SERVERS + OPERATIONS ======
   // Low acoustic glass/frame dividers separating right wing cleanly with 2 generous walkways
-  addGlassPartition(7.35, -7.8, 0.1, 7.6, 1.72);
-  addGlassPartition(7.35, -0.85, 0.1, 3.0, 1.72);
-  addGlassPartition(7.35, 6.2, 0.1, 6.6, 1.72);
+  addGlassPartition(zoneGroups.serverwing, 7.35, -7.8, 0.1, 7.6, 1.72);
+  addGlassPartition(zoneGroups.serverwing, 7.35, -0.85, 0.1, 3.0, 1.72);
+  addGlassPartition(zoneGroups.serverwing, 7.35, 6.2, 0.1, 6.6, 1.72);
 
   // Overhead structural gantry beam spanning cleanly across the wing walls (no floor obstruction!)
   const wingHeaderY = 3.25;
   const wingGantry = new THREE.Mesh(track(new THREE.BoxGeometry(9.35, 0.16, 0.22)), darkMetalMat);
   wingGantry.position.set(12.0, wingHeaderY, -5.6);
   wingGantry.castShadow = true;
-  scene.add(wingGantry);
+  zoneGroups.serverwing.add(wingGantry);
   // Left anchor column resting cleanly onto the acoustic divider top beam (x = 7.35, y = 1.72..3.25)
   const wingLeftAnchor = new THREE.Mesh(track(new THREE.BoxGeometry(0.14, 1.62, 0.16)), darkMetalMat);
   wingLeftAnchor.position.set(7.35, 2.5, -5.6);
-  scene.add(wingLeftAnchor);
+  zoneGroups.serverwing.add(wingLeftAnchor);
   // Right anchor column connecting directly onto the studio east perimeter beam (x = 16.65)
   const wingRightAnchor = new THREE.Mesh(track(new THREE.BoxGeometry(0.16, 1.4, 0.18)), darkMetalMat);
   wingRightAnchor.position.set(16.6, 2.55, -5.6);
-  scene.add(wingRightAnchor);
+  zoneGroups.serverwing.add(wingRightAnchor);
   // Twin vertical stanchions rising cleanly from gantry to the "SERVER ROOM" 3D sign frame
   [9.65, 13.55].forEach((sx) => {
     const post = new THREE.Mesh(track(new THREE.CylinderGeometry(0.045, 0.045, 0.72, 8)), darkMetalMat);
     post.position.set(sx, 3.6, -5.6);
-    scene.add(post);
+    zoneGroups.serverwing.add(post);
   });
 
   const wingSign = build3DArchitecturalSign(
@@ -759,7 +799,7 @@ export function buildSikeCampus(
   wingSign.position.set(11.6, 4.12, -5.6);
   // Subtle upward pitch for razor-sharp legibility from elevated bird's-eye overview & wing presets
   wingSign.rotation.x = -0.16;
-  scene.add(wingSign);
+  zoneGroups.serverwing.add(wingSign);
 
   // EXACTLY 5 approved Social Media Server Racks (YouTube, Instagram, TikTok, Facebook, X)
   // Includes honest blinking standby diagnostic LEDs & subtle vertical airflow/thermal indicator strips
@@ -818,6 +858,7 @@ export function buildSikeCampus(
       const strip = new THREE.Mesh(airflowStripGeo, airflowMat);
       strip.position.set(ax, 1.36, 0.475);
       rg.add(strip);
+      serverDetailMeshes.push(strip);
     });
     serverAirflowStrips.push({ mat: airflowMat, phase: idx * 1.1 });
 
@@ -833,6 +874,7 @@ export function buildSikeCampus(
       const pip = new THREE.Mesh(statusLedGeo, ledMat);
       pip.position.set(-0.34 + (row % 2) * 0.11, 1.82 - row * 0.28, 0.476);
       rg.add(pip);
+      serverDetailMeshes.push(pip);
       serverBlinkLeds.push({
         mat: ledMat,
         phase: idx * 1.37 + row * 0.91,
@@ -862,7 +904,7 @@ export function buildSikeCampus(
     addContactShadow(rg, 0, 0, 2.0, 1.7);
     serverPositions.set(srv.id, [rx, 1.2, rz]);
 
-    scene.add(rg);
+    zoneGroups.serverwing.add(rg);
   });
 
   // Compact Ergonomic Executive Meeting / Lounge Accent Zone (clear open bay east of promenade)
@@ -907,7 +949,7 @@ export function buildSikeCampus(
     ott.castShadow = true;
     loungeGroup.add(ott);
   }
-  scene.add(loungeGroup);
+  zoneGroups.openfloor.add(loungeGroup);
 
   // ====== 9. LOBBY RECEPTION DESK ("WELCOME TO SIKE AI OFFICE") ======
   const receptionGroup = new THREE.Group();
@@ -943,7 +985,7 @@ export function buildSikeCampus(
   );
   recFace.position.set(0, 0.52, 0.52);
   receptionGroup.add(recFace);
-  scene.add(receptionGroup);
+  zoneGroups.openfloor.add(receptionGroup);
 
   // Subtle overhead zone label for Creative & Intel studio
   const ciTex = track(
@@ -962,56 +1004,66 @@ export function buildSikeCampus(
     )
   );
   ciSign.position.set(0, 3.6, -11.65);
-  scene.add(ciSign);
+  zoneGroups.creative.add(ciSign);
 
-  // ====== 10. EXACTLY 20 DISTINCT STATIONS, EMPLOYEES & FLOATING ROLE LABELS ======
+  // ====== 10. EXACTLY 20 DISTINCT STATIONS (INSTANCED PER ZONE), EMPLOYEES & LOD RIGS ======
   const deskSlabGeo = track(new THREE.BoxGeometry(2.15, 0.1, 0.96));
   const deskLegGeo = track(new THREE.BoxGeometry(0.08, 0.72, 0.74));
   const monitorGeo = track(new THREE.BoxGeometry(0.66, 0.38, 0.04));
   const chairSeatGeo = track(new THREE.BoxGeometry(0.56, 0.1, 0.52));
   const chairBackGeo = track(new THREE.BoxGeometry(0.54, 0.54, 0.08));
   const empProxyGeo = track(new THREE.BoxGeometry(2.15, 1.35, 1.05));
+  const sharedChairMat = track(
+    new THREE.MeshStandardMaterial({ color: '#272c38', roughness: 0.74, metalness: 0.15 })
+  );
+  const sharedKeyboardMat = track(new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.5 }));
+  const sharedPropMat = track(
+    new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      roughness: 0.32,
+      metalness: 0.25,
+    })
+  );
   const charGeos = createCharacterSharedGeos(track);
+
+  const workstationEntriesByZone: Record<
+    'brain' | 'creative' | 'openfloor' | 'serverwing',
+    InstancedWorkstationEntry[]
+  > = {
+    brain: [],
+    creative: [],
+    openfloor: [],
+    serverwing: [],
+  };
 
   employees.forEach((emp, idx) => {
     const pos = STUDIO_EMPLOYEE_POS[emp.employeeCode] ?? { x: 0, y: 0, z: 4 };
     const rotY = pos.rotY ?? 0;
+    const zoneId = (EMPLOYEE_ZONE_MAP[emp.employeeCode] ?? 'openfloor') as
+      | 'brain'
+      | 'creative'
+      | 'openfloor'
+      | 'serverwing';
+    const targetZoneGroup = zoneGroups[zoneId];
     const hoverLabel = `${emp.employeeCode} · ${emp.role} — ${
       EMPLOYEE_MODULE_LABELS[emp.employeeCode] ?? emp.department
     }`;
 
-    // Desk, monitors, chair, keyboard, and desk prop stay anchored at station
+    // Collect transform for per-zone InstancedMesh workstation batching
+    const accentHex = emp.avatar.accent || '#38bdf8';
+    workstationEntriesByZone[zoneId].push({
+      x: pos.x,
+      y: pos.y,
+      z: pos.z,
+      rotY,
+      propColorHex: emp.department === 'Engineering' ? '#1e293b' : accentHex,
+      propEmissiveHex: emp.department === 'Engineering' ? '#38bdf8' : accentHex,
+    });
+
+    // Lightweight anchor group carries only contact shadow + raycast proxy for this station
     const ws = new THREE.Group();
     ws.position.set(pos.x, pos.y, pos.z);
     if (rotY) ws.rotation.y = rotY;
-
-    const slab = new THREE.Mesh(deskSlabGeo, timberMat);
-    slab.position.set(0, 0.76, 0.25);
-    slab.castShadow = true;
-    slab.receiveShadow = true;
-    ws.add(slab);
-
-    [-0.95, 0.95].forEach((lx) => {
-      const leg = new THREE.Mesh(deskLegGeo, darkMetalMat);
-      leg.position.set(lx, 0.36, 0.25);
-      leg.castShadow = true;
-      ws.add(leg);
-    });
-
-    [-0.44, 0.44].forEach((mx, mi) => {
-      const mon = new THREE.Mesh(monitorGeo, monitorScreenMat);
-      mon.position.set(mx, 1.06, 0.42);
-      mon.rotation.y = mi === 0 ? 0.18 : -0.18;
-      ws.add(mon);
-    });
-
-    const chairMat = track(new THREE.MeshStandardMaterial({ color: '#272c38', roughness: 0.74, metalness: 0.15 }));
-    const seat = new THREE.Mesh(chairSeatGeo, chairMat);
-    seat.position.set(0, 0.46, -0.42);
-    ws.add(seat);
-    const back = new THREE.Mesh(chairBackGeo, chairMat);
-    back.position.set(0, 0.76, -0.66);
-    ws.add(back);
 
     const deskProxy = new THREE.Mesh(empProxyGeo, proxyMat);
     deskProxy.position.set(0, 0.78, 0.22);
@@ -1026,9 +1078,9 @@ export function buildSikeCampus(
 
     employeeGroups.set(emp.employeeCode, ws);
     employeePositions.set(emp.employeeCode, [pos.x, pos.y, pos.z]);
-    scene.add(ws);
+    targetZoneGroup.add(ws);
 
-    // Movable articulated avatar rig added directly to scene root so it walks cleanly across studio
+    // Articulated avatar rig mounted inside its home zone until streamed visible
     const { rig, proxy: avatarProxy } = buildDistinctEmployeeAvatar(
       emp,
       ws,
@@ -1036,13 +1088,26 @@ export function buildSikeCampus(
       proxyMat,
       hoverLabel,
       maxAnisotropy,
-      track
+      track,
+      { skipDeskProps: true }
     );
     const seatX = pos.x - Math.sin(rotY) * 0.4;
     const seatZ = pos.z - Math.cos(rotY) * 0.4;
     rig.avatarRoot.position.set(seatX, 0, seatZ);
     rig.avatarRoot.rotation.y = rotY;
-    scene.add(rig.avatarRoot);
+    // Start hidden/un-hydrated; staggered waves reveal full-detail avatars without blocking Frame 0
+    rig.avatarRoot.userData.hydrated = false;
+    rig.avatarRoot.visible = false;
+    rig.avatarRoot.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.frustumCulled = true;
+        if (child.geometry && !child.geometry.boundingSphere) {
+          child.geometry.computeBoundingSphere();
+        }
+      }
+    });
+    if (rig.lodProxy) rig.lodProxy.visible = false;
+    targetZoneGroup.add(rig.avatarRoot);
     interactiveTargets.push(avatarProxy);
     employeeHighlights.set(emp.employeeCode, rig.highlightRing);
 
@@ -1083,6 +1148,34 @@ export function buildSikeCampus(
     });
   });
 
+  // Build one InstancedWorkstation batch per spatial zone (cuts ~180 individual meshes -> 28 instanced!)
+  (['brain', 'creative', 'openfloor', 'serverwing'] as const).forEach((zId) => {
+    const entries = workstationEntriesByZone[zId];
+    if (entries.length === 0) return;
+    const batch = createInstancedWorkstations(
+      entries,
+      {
+        timberMat,
+        darkMetalMat,
+        monitorScreenMat,
+        chairMat: sharedChairMat,
+        keyboardMat: sharedKeyboardMat,
+        propMat: sharedPropMat,
+      },
+      {
+        deskSlabGeo,
+        deskLegGeo,
+        monitorGeo,
+        chairSeatGeo,
+        chairBackGeo,
+        keyboardGeo: charGeos.keyboardGeo,
+        propBoxGeo: charGeos.propBoxGeo,
+      }
+    );
+    workstationBatches.set(zId, batch);
+    zoneGroups[zId].add(batch.group);
+  });
+
   const locomotion = new AvatarLocomotionSystem(avatarAgents);
 
   // ====== 11. INDOOR CORNER PLANTER BOXES (WIND + SSS) ======
@@ -1097,17 +1190,20 @@ export function buildSikeCampus(
     [-3.1, 10.2], [3.1, 10.2],
     [-15.4, -10.8], [6.4, -10.8],
   ];
+  const potInst = new THREE.InstancedMesh(planterGeo, planterMat, indoorPlanters.length);
+  potInst.castShadow = true;
+  potInst.receiveShadow = true;
   const leafInst = new THREE.InstancedMesh(leafGeo, leafMat, indoorPlanters.length * 3);
   const dummy = new THREE.Object3D();
   const rng = createRng(4242);
   let li = 0;
 
-  indoorPlanters.forEach(([px, pz]) => {
-    const pot = new THREE.Mesh(planterGeo, planterMat);
-    pot.position.set(px, 0.28, pz);
-    pot.castShadow = true;
-    pot.receiveShadow = true;
-    scene.add(pot);
+  indoorPlanters.forEach(([px, pz], pi) => {
+    dummy.position.set(px, 0.28, pz);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    potInst.setMatrixAt(pi, dummy.matrix);
 
     for (let k = 0; k < 3; k++) {
       dummy.position.set(px + (rng() - 0.5) * 0.22, 0.72 + k * 0.2, pz + (rng() - 0.5) * 0.22);
@@ -1118,9 +1214,11 @@ export function buildSikeCampus(
       leafInst.setMatrixAt(li++, dummy.matrix);
     }
   });
+  potInst.instanceMatrix.needsUpdate = true;
+  potInst.computeBoundingSphere();
   leafInst.instanceMatrix.needsUpdate = true;
   leafInst.frustumCulled = false;
-  scene.add(leafInst);
+  scene.add(potInst, leafInst);
 
   // ====== 12. SOFT VOLUMETRIC WINDOW LIGHT SHAFTS & DUST MOTES ======
   const volumetricGroup = new THREE.Group();
@@ -1210,7 +1308,200 @@ export function buildSikeCampus(
       dims.ledPerimeterFrontZ + dz,
       dims.ledPerimeterBackZ - dz
     );
-    urban.setCampusExpand(dx, dz);
+    activeExpansionBays = bays;
+    urbanHandles?.setCampusExpand(dx, dz);
+  };
+
+  // Helper: lazy dynamic import for the heavy surrounding urban campus
+  const urbanDisposables = new Set<{ dispose: () => void }>();
+  let urbanLoadToken = 0;
+  const urbanTrack = <T extends { dispose: () => void }>(item: T): T => {
+    urbanDisposables.add(item);
+    return item;
+  };
+  const disposeUrbanZone = () => {
+    urbanLoadToken += 1;
+    urbanHandles?.dispose();
+    urbanHandles = null;
+    urbanMountRoot?.parent?.remove(urbanMountRoot);
+    urbanMountRoot = null;
+    urbanGroupPromise.current = null;
+    urbanDisposables.forEach((d) => {
+      try {
+        d.dispose();
+      } catch {
+        // ignore
+      }
+    });
+    urbanDisposables.clear();
+  };
+
+  const loadUrbanZone = async (): Promise<THREE.Object3D | null> => {
+    if (urbanHandles && urbanMountRoot) return urbanMountRoot;
+    if (!urbanGroupPromise.current) {
+      const token = ++urbanLoadToken;
+      urbanGroupPromise.current = import('./buildUrbanCampus').then((mod) => {
+        const container = new THREE.Group();
+        container.name = 'zone-urban';
+        const tempScene = new THREE.Scene();
+        const handles = mod.buildUrbanOfficeCampus(tempScene, uniforms, maxAnisotropy, urbanTrack);
+        if (token !== urbanLoadToken) {
+          handles.dispose();
+          urbanDisposables.forEach((d) => {
+            try {
+              d.dispose();
+            } catch {
+              // ignore
+            }
+          });
+          urbanDisposables.clear();
+          return null;
+        }
+        urbanHandles = handles;
+        while (tempScene.children.length > 0) {
+          container.add(tempScene.children[0]);
+        }
+        urbanHandles.applyMood(activeUrbanMood);
+        if (activeExpansionBays !== 0) {
+          urbanHandles.setCampusExpand(
+            activeExpansionBays * (layoutCfg.baySpanX * 0.5),
+            activeExpansionBays * (layoutCfg.baySpanZ * 0.5)
+          );
+        }
+        urbanMountRoot = container;
+        return container;
+      });
+    }
+    return urbanGroupPromise.current;
+  };
+
+  const zoneManager = new ZoneStreamingManager(
+    scene,
+    [
+      {
+        id: 'brain',
+        mount: () => zoneGroups.brain,
+        dispose: () => {
+          zoneGroups.brain.visible = false;
+          zoneGroups.brain.parent?.remove(zoneGroups.brain);
+        },
+      },
+      {
+        id: 'creative',
+        mount: () => zoneGroups.creative,
+        dispose: () => {
+          zoneGroups.creative.visible = false;
+          zoneGroups.creative.parent?.remove(zoneGroups.creative);
+        },
+      },
+      {
+        id: 'openfloor',
+        mount: () => zoneGroups.openfloor,
+        dispose: () => {
+          zoneGroups.openfloor.visible = false;
+          zoneGroups.openfloor.parent?.remove(zoneGroups.openfloor);
+        },
+      },
+      {
+        id: 'serverwing',
+        mount: () => zoneGroups.serverwing,
+        dispose: () => {
+          zoneGroups.serverwing.visible = false;
+          zoneGroups.serverwing.parent?.remove(zoneGroups.serverwing);
+        },
+      },
+      {
+        id: 'urban',
+        mount: loadUrbanZone,
+        dispose: disposeUrbanZone,
+      },
+    ],
+    (mountedId) => {
+      options?.onZoneMounted?.(mountedId);
+    }
+  );
+
+  // Phase 1 (Immediate, Frame 0): Studio shell, floor, lighting, entrance signage & focused zone.
+  // Phase 2 (Priority Batch): Hero SERVER ROOM wing + first wave of avatars immediately visible.
+  const bootZone: StreamableZoneId = options?.initialFocusZone ?? 'openfloor';
+  zoneManager.setFocusZone(bootZone);
+  zoneManager.mountImmediate(bootZone);
+  zoneManager.mountImmediate('serverwing');
+  zoneManager.scheduleBackgroundAdjacent(bootZone);
+
+  // Build priority-ordered avatar hydration list (focused zone & serverwing roles first)
+  const totalRoles = avatarAgents.length;
+  const profile = options?.hardwareProfile;
+  const waveSize = profile?.waveSize ?? 3;
+  const hydrationOrder = [...avatarAgents].sort((a, b) => {
+    const za = EMPLOYEE_ZONE_MAP[a.code] ?? 'openfloor';
+    const zb = EMPLOYEE_ZONE_MAP[b.code] ?? 'openfloor';
+    const score = (z: StreamableZoneId) =>
+      z === bootZone ? 0 : z === 'serverwing' ? 1 : z === 'brain' ? 2 : 3;
+    return score(za) - score(zb);
+  });
+
+  let hydratedCount = 0;
+  let hydrationDisposed = false;
+  let cancelNextWave: (() => void) | null = null;
+
+  const hydrateSlice = (start: number, count: number, phase: HydrationPhase) => {
+    const end = Math.min(totalRoles, start + count);
+    for (let i = start; i < end; i++) {
+      const a = hydrationOrder[i];
+      a.rig.avatarRoot.userData.hydrated = true;
+      a.rig.avatarRoot.visible = true;
+      a.rig.fig.visible = true;
+      a.rig.labelPin.visible = true;
+      if (a.rig.lodProxy) a.rig.lodProxy.visible = false;
+      a.rig.lodCloseParts?.forEach((p) => {
+        p.visible = true;
+      });
+    }
+    hydratedCount = end;
+    const effectivePhase: HydrationPhase = hydratedCount >= totalRoles ? 'ready' : phase;
+    options?.onHydrationProgress?.(hydratedCount, totalRoles, effectivePhase);
+    if (hydratedCount > 0) options?.onZoneMounted?.(bootZone);
+  };
+
+  // Phase 2: immediately hydrate the first priority batch of roles on mount
+  const priorityBatch = Math.min(totalRoles, Math.max(waveSize, 3));
+  hydrateSlice(0, priorityBatch, 'priority');
+
+  // Phase 3: schedule remaining roles in small non-blocking idle/timeout waves
+  const pumpAvatarWaves = () => {
+    if (hydrationDisposed || hydratedCount >= totalRoles) return;
+    if (profile) {
+      cancelNextWave = scheduleHydrationWave(
+        () => {
+          if (hydrationDisposed) return;
+          hydrateSlice(hydratedCount, waveSize, 'waves');
+          if (hydratedCount < totalRoles) pumpAvatarWaves();
+        },
+        profile,
+        false
+      );
+    } else {
+      const tid = window.setTimeout(() => {
+        if (hydrationDisposed) return;
+        hydrateSlice(hydratedCount, waveSize, 'waves');
+        if (hydratedCount < totalRoles) pumpAvatarWaves();
+      }, 28);
+      cancelNextWave = () => window.clearTimeout(tid);
+    }
+  };
+  if (hydratedCount < totalRoles) {
+    pumpAvatarWaves();
+  }
+
+  // Zero LOD loss: all 20 avatars, desks, props & server rack LEDs stay at full original detail
+  const lastLodCounts = { lod0: totalRoles, lod1: 0, lod2: 0 };
+
+  const updateLodAndStreaming = (camera: THREE.Camera, delta: number, nowMs: number) => {
+    zoneManager.update(camera, delta, nowMs);
+    lastLodCounts.lod0 = hydratedCount;
+    lastLodCounts.lod1 = 0;
+    lastLodCounts.lod2 = 0;
   };
 
   return {
@@ -1225,13 +1516,27 @@ export function buildSikeCampus(
     volumetricGroup,
     dustPoints,
     locomotion,
+    zoneManager,
     updateServerAnimations,
+    updateLodAndStreaming,
+    getStreamingSnapshot: () => zoneManager.getSnapshot(),
+    getLodCounts: () => lastLodCounts,
     setExpansionBays,
     applyUrbanMood: (preset) => {
-      urban.applyMood(preset);
+      activeUrbanMood = preset;
+      urbanHandles?.applyMood(preset);
       ledWalkways.applyLedMood(preset);
     },
+    evictDistantZones: (camera) => zoneManager.evictDistantZones(camera),
     dispose: () => {
+      hydrationDisposed = true;
+      cancelNextWave?.();
+      cancelNextWave = null;
+      zoneManager.dispose();
+      workstationBatches.forEach((b) => b.dispose());
+      potInst.dispose();
+      leafInst.dispose();
+      disposeUrbanZone();
       disposables.forEach((d) => {
         try {
           d.dispose();

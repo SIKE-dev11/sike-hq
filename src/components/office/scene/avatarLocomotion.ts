@@ -27,6 +27,12 @@ export interface AvatarRig {
   highlightRing: THREE.Mesh;
   labelPin: THREE.Mesh;
   labelSprite: THREE.Sprite;
+  /** Optional fine close-up sub-parts hidden at LOD Level 1/2 to save draw calls. */
+  lodCloseParts?: THREE.Object3D[];
+  /** Optional lightweight silhouette proxy shown exclusively at LOD Level 2 (>48m). */
+  lodProxy?: THREE.Mesh;
+  /** Cached active LOD tier to avoid redundant visibility toggles. */
+  lodTier?: 0 | 1 | 2;
 }
 
 export interface AvatarAgent {
@@ -336,16 +342,40 @@ function damp(current: number, target: number, lambda: number, dt: number): numb
   return current + (target - current) * (1 - Math.exp(-lambda * dt));
 }
 
+// Pre-allocated scratch objects outside the render loop (zero per-frame GC allocations)
+const _frustum = new THREE.Frustum();
+const _projScreenMatrix = new THREE.Matrix4();
+const _avatarSphere = new THREE.Sphere(new THREE.Vector3(), 1.65);
+const _yAxis = new THREE.Vector3(0, 1, 0);
+const _targetQuat = new THREE.Quaternion();
+const _cullStats = { visibleAvatars: 0, culledAvatars: 0 };
+
 // Pre-allocated scalar/state helpers for 60fps loop
 export class AvatarLocomotionSystem {
   public readonly agents: AvatarAgent[] = [];
   private readonly agentMap = new Map<string, AvatarAgent>();
+  private readonly interpX: Float32Array;
+  private readonly interpZ: Float32Array;
+  private readonly interpYaw: Float32Array;
+  private readonly interpBob: Float32Array;
   private dispatchTimer = 1.6;
   private rngSeed = 1337;
 
   constructor(agents: AvatarAgent[]) {
     this.agents = agents;
-    agents.forEach((a) => this.agentMap.set(a.code, a));
+    const count = agents.length;
+    this.interpX = new Float32Array(count);
+    this.interpZ = new Float32Array(count);
+    this.interpYaw = new Float32Array(count);
+    this.interpBob = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      const a = agents[i];
+      this.agentMap.set(a.code, a);
+      this.interpX[i] = a.x;
+      this.interpZ[i] = a.z;
+      this.interpYaw[i] = a.yaw;
+      this.interpBob[i] = 0;
+    }
   }
 
   private rand(): number {
@@ -486,13 +516,24 @@ export class AvatarLocomotionSystem {
     hiddenCodes: Record<string, boolean>,
     camX: number,
     camZ: number,
-    reducedMotion: boolean
-  ): void {
+    reducedMotion: boolean,
+    camera?: THREE.Camera
+  ): { visibleAvatars: number; culledAvatars: number } {
+    const safeDt = Math.min(0.05, Math.max(0, dt));
     const count = this.agents.length;
+    let visibleAvatars = 0;
+    let culledAvatars = 0;
+
+    // Build active frustum once per frame using pre-allocated Matrix4 & Frustum
+    const hasFrustum = Boolean(camera);
+    if (camera) {
+      _projScreenMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      _frustum.setFromProjectionMatrix(_projScreenMatrix);
+    }
 
     // 1. Staggered background demo errand dispatcher (keeps 2–4 employees actively moving)
     if (!reducedMotion) {
-      this.dispatchTimer -= dt;
+      this.dispatchTimer -= safeDt;
       if (this.dispatchTimer <= 0) {
         this.dispatchTimer = 2.4 + this.rand() * 2.2;
         let activeCount = 0;
@@ -506,6 +547,7 @@ export class AvatarLocomotionSystem {
           for (let k = 0; k < count; k++) {
             const candidate = this.agents[(offset + k) % count];
             if (
+              candidate.rig.avatarRoot.userData.hydrated !== false &&
               candidate.state === 'IDLE_DESK' &&
               candidate.code !== selectedCode &&
               !hiddenCodes[candidate.code]
@@ -518,9 +560,15 @@ export class AvatarLocomotionSystem {
       }
     }
 
-    // 2. Per-agent FSM update + lightweight avatar-to-avatar separation steering
+    // 2. Per-agent FSM update + flat-buffer interpolation + THREE.Frustum culling
     for (let i = 0; i < count; i++) {
       const a = this.agents[i];
+      if (a.rig.avatarRoot.userData.hydrated === false) {
+        a.rig.avatarRoot.visible = false;
+        culledAvatars += 1;
+        continue;
+      }
+
       const isHidden = !!hiddenCodes[a.code];
       const isSelected = a.code === selectedCode && !isHidden;
 
@@ -528,7 +576,10 @@ export class AvatarLocomotionSystem {
       const hlMat = a.rig.highlightRing.material as THREE.MeshBasicMaterial;
       hlMat.opacity = isSelected ? 0.92 : 0.0;
 
-      if (isHidden) continue;
+      if (isHidden) {
+        culledAvatars += 1;
+        continue;
+      }
 
       // Seat world anchor
       const seatX = a.deskWorldX - Math.sin(a.deskRotY) * 0.4;
@@ -671,26 +722,44 @@ export class AvatarLocomotionSystem {
         }
       }
 
-      // 3. Apply transform + articulated procedural skeleton animation
+      // 3. Smooth frame-rate-independent transform interpolation via typed buffers
+      const interpAlpha = 1 - Math.exp(-14 * safeDt);
+      this.interpX[i] += (a.x - this.interpX[i]) * interpAlpha;
+      this.interpZ[i] += (a.z - this.interpZ[i]) * interpAlpha;
+      this.interpYaw[i] = dampAngle(this.interpYaw[i], a.yaw, 12, safeDt);
+
       const rig = a.rig;
-      rig.avatarRoot.position.set(a.x, 0, a.z);
-      rig.avatarRoot.rotation.y = a.yaw;
+      rig.avatarRoot.position.set(this.interpX[i], 0, this.interpZ[i]);
+      _targetQuat.setFromAxisAngle(_yAxis, this.interpYaw[i]);
+      rig.avatarRoot.quaternion.slerp(_targetQuat, interpAlpha);
+
+      // 4. Manual THREE.Frustum bounding-sphere check: skip skeletal/idle/badge work off-screen
+      if (hasFrustum && !isSelected) {
+        _avatarSphere.center.set(this.interpX[i], 1.05, this.interpZ[i]);
+        if (!_frustum.intersectsSphere(_avatarSphere)) {
+          culledAvatars += 1;
+          continue;
+        }
+      }
+      visibleAvatars += 1;
 
       const sit = a.sitBlend;
       const stand = 1 - sit;
       const walkFactor = Math.min(1, a.speed / Math.max(0.2, a.walkSpeed));
 
       if (walkFactor > 0.04) {
-        a.gaitPhase += dt * (4.8 + a.speed * 3.1);
+        a.gaitPhase += safeDt * (4.8 + a.speed * 3.1);
       }
 
       const sinG = Math.sin(a.gaitPhase);
       const cosG = Math.cos(a.gaitPhase);
-      const stepBob = Math.abs(sinG) * 0.055 * walkFactor;
-      const breath = Math.sin(elapsed * 1.9 + a.phaseOffset) * 0.012;
+      const targetBob =
+        Math.abs(sinG) * 0.055 * walkFactor +
+        Math.sin(elapsed * 1.9 + a.phaseOffset) * 0.012;
+      this.interpBob[i] += (targetBob - this.interpBob[i]) * interpAlpha;
 
       // Exact grounded standing hip height (0.885m) <-> seated chair height (0.52m)
-      rig.fig.position.set(0, 0.885 * stand + 0.52 * sit + stepBob + breath, 0);
+      rig.fig.position.set(0, 0.885 * stand + 0.52 * sit + this.interpBob[i], 0);
 
       // Torso lean into walk + subtle breathing pitch/sway
       const leanX = 0.11 * walkFactor + 0.03 * sit * Math.sin(elapsed * 1.2 + a.phaseOffset);
@@ -771,5 +840,9 @@ export class AvatarLocomotionSystem {
       rig.elbowLeft.rotation.set(deskElL * sit + standElL * stand, 0, 0);
       rig.elbowRight.rotation.set(deskElR * sit + standElR * stand, 0, 0);
     }
+
+    _cullStats.visibleAvatars = visibleAvatars;
+    _cullStats.culledAvatars = culledAvatars;
+    return _cullStats;
   }
 }

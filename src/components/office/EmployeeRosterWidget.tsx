@@ -10,8 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { Employee, EmployeeDepartment, EmployeeStatus } from '../../types/sike';
-import { EMPLOYEE_MODULE_LABELS } from './scene/buildCampus';
-import { DispatchZone } from './scene/avatarLocomotion';
+import { DispatchZone, EMPLOYEE_MODULE_LABELS } from './scene/zoneConfig';
 
 interface EmployeeRosterWidgetProps {
   employees: Employee[];

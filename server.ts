@@ -25,6 +25,7 @@ import {
   handleEmployeesRequest,
   handleMediaRequest,
 } from './api/_lib/phase1Handlers.ts';
+import { handleOperationsRequest } from './api/_lib/employees/handler.ts';
 import {
   applySecurityHeaders,
   sendError,
@@ -91,6 +92,10 @@ async function startServer() {
 
   app.all('/api/employees', (req: Request, res: Response) => {
     void handleEmployeesRequest(toBackendRequest(req), res);
+  });
+
+  app.all('/api/operations', (req: Request, res: Response) => {
+    void handleOperationsRequest(toBackendRequest(req), res);
   });
 
   app.all('/api/activity', (req: Request, res: Response) => {

@@ -13,6 +13,7 @@ export interface UrbanCampusHandles {
   windowGlowMats: THREE.MeshStandardMaterial[];
   applyMood: (preset: 'golden' | 'dusk' | 'noon') => void;
   setCampusExpand: (dx: number, dz: number) => void;
+  dispose: () => void;
 }
 
 /**
@@ -147,6 +148,12 @@ export function buildUrbanOfficeCampus(
   };
   const lampBulbMats: THREE.MeshBasicMaterial[] = [];
   const windowGlowMats: THREE.MeshStandardMaterial[] = [];
+  const localDisposables: { dispose: () => void }[] = [];
+  const localTrack = <T extends { dispose: () => void }>(item: T): T => {
+    localDisposables.push(item);
+    track(item);
+    return item;
+  };
 
   // 1. Dynamic atmospheric sky dome (responds coherently to Golden Hour / Twilight / Crisp Day)
   const skyGeo = track(new THREE.SphereGeometry(148, 28, 18));
@@ -386,13 +393,13 @@ export function buildUrbanOfficeCampus(
     bParent.add(pent);
   });
 
-  // 6. Sidewalk Streetlamps (brighten cleanly during Twilight mode)
-  const poleMat = track(new THREE.MeshStandardMaterial({ color: '#272d38', roughness: 0.45, metalness: 0.72 }));
-  const poleGeo = track(new THREE.CylinderGeometry(0.08, 0.1, 4.4, 8));
-  const armGeo = track(new THREE.BoxGeometry(0.9, 0.08, 0.1));
-  const bulbMat = track(new THREE.MeshBasicMaterial({ color: '#ffe8b8' }));
+  // 6. Sidewalk Streetlamps (InstancedMesh: 33 meshes -> 3 draw calls; brightens in Twilight mode)
+  const poleMat = localTrack(new THREE.MeshStandardMaterial({ color: '#272d38', roughness: 0.45, metalness: 0.72 }));
+  const poleGeo = localTrack(new THREE.CylinderGeometry(0.08, 0.1, 4.4, 8));
+  const armGeo = localTrack(new THREE.BoxGeometry(0.9, 0.08, 0.1));
+  const bulbMat = localTrack(new THREE.MeshBasicMaterial({ color: '#ffe8b8' }));
   lampBulbMats.push(bulbMat);
-  const bulbGeo = track(new THREE.BoxGeometry(0.45, 0.08, 0.16));
+  const bulbGeo = localTrack(new THREE.BoxGeometry(0.45, 0.08, 0.16));
 
   const lampCoords: [number, number, number][] = [
     [-16.5, 14.3, 0], [-6.5, 14.3, 0], [6.5, 14.3, 0], [16.5, 14.3, 0],
@@ -400,21 +407,55 @@ export function buildUrbanOfficeCampus(
     [20.4, -7.5, -Math.PI / 2], [20.4, 5.5, -Math.PI / 2],
     [-14.5, 22.4, Math.PI], [0, 22.4, Math.PI], [14.5, 22.4, Math.PI],
   ];
-  lampCoords.forEach(([lx, lz, rot]) => {
-    const lg = new THREE.Group();
-    lg.position.set(lx, -0.18, lz);
-    lg.rotation.y = rot;
-    const pole = new THREE.Mesh(poleGeo, poleMat);
-    pole.position.y = 2.2;
-    pole.castShadow = true;
-    const arm = new THREE.Mesh(armGeo, poleMat);
-    arm.position.set(0, 4.35, 0.35);
-    arm.rotation.y = Math.PI / 2;
-    const bulb = new THREE.Mesh(bulbGeo, bulbMat);
-    bulb.position.set(0, 4.28, 0.65);
-    lg.add(pole, arm, bulb);
-    targetParent(lx, lz).add(lg);
-  });
+  const lampPolesInst = new THREE.InstancedMesh(poleGeo, poleMat, lampCoords.length);
+  const lampArmsInst = new THREE.InstancedMesh(armGeo, poleMat, lampCoords.length);
+  const lampBulbsInst = new THREE.InstancedMesh(bulbGeo, bulbMat, lampCoords.length);
+  lampPolesInst.castShadow = true;
+
+  const _lampDummy = new THREE.Object3D();
+  const _lampParentMat = new THREE.Matrix4();
+  const _lampLocalMat = new THREE.Matrix4();
+  const _lampQuat = new THREE.Quaternion();
+  const _lampPos = new THREE.Vector3();
+  const _lampScale = new THREE.Vector3(1, 1, 1);
+  const _lampEuler = new THREE.Euler();
+
+  const updateLampInstances = (dx: number, dz: number) => {
+    lampCoords.forEach(([lx, lz, rot], i) => {
+      const ox = lx < -17.5 ? -dx : lx > 17.5 ? dx : 0;
+      const oz = lz > 12.2 ? dz : lz < -12.4 ? -dz : 0;
+      _lampEuler.set(0, rot, 0);
+      _lampQuat.setFromEuler(_lampEuler);
+      _lampPos.set(lx + ox, -0.18, lz + oz);
+      _lampParentMat.compose(_lampPos, _lampQuat, _lampScale);
+
+      _lampDummy.position.set(0, 2.2, 0);
+      _lampDummy.rotation.set(0, 0, 0);
+      _lampDummy.updateMatrix();
+      _lampLocalMat.multiplyMatrices(_lampParentMat, _lampDummy.matrix);
+      lampPolesInst.setMatrixAt(i, _lampLocalMat);
+
+      _lampDummy.position.set(0, 4.35, 0.35);
+      _lampDummy.rotation.set(0, Math.PI / 2, 0);
+      _lampDummy.updateMatrix();
+      _lampLocalMat.multiplyMatrices(_lampParentMat, _lampDummy.matrix);
+      lampArmsInst.setMatrixAt(i, _lampLocalMat);
+
+      _lampDummy.position.set(0, 4.28, 0.65);
+      _lampDummy.rotation.set(0, 0, 0);
+      _lampDummy.updateMatrix();
+      _lampLocalMat.multiplyMatrices(_lampParentMat, _lampDummy.matrix);
+      lampBulbsInst.setMatrixAt(i, _lampLocalMat);
+    });
+    lampPolesInst.instanceMatrix.needsUpdate = true;
+    lampArmsInst.instanceMatrix.needsUpdate = true;
+    lampBulbsInst.instanceMatrix.needsUpdate = true;
+    lampPolesInst.computeBoundingSphere();
+    lampArmsInst.computeBoundingSphere();
+    lampBulbsInst.computeBoundingSphere();
+  };
+  updateLampInstances(0, 0);
+  group.add(lampPolesInst, lampArmsInst, lampBulbsInst);
 
   // 7. Instanced Campus Trees & Shrubs with Wind Sway + SSS Backlighting
   const treeCoords: [number, number][] = [
@@ -543,7 +584,22 @@ export function buildUrbanOfficeCampus(
     });
     trunks.instanceMatrix.needsUpdate = true;
     canopies.instanceMatrix.needsUpdate = true;
+    updateLampInstances(dx, dz);
   };
 
-  return { lampBulbMats, windowGlowMats, applyMood, setCampusExpand };
+  const dispose = () => {
+    group.parent?.remove(group);
+    lampPolesInst.dispose();
+    lampArmsInst.dispose();
+    lampBulbsInst.dispose();
+    localDisposables.forEach((d) => {
+      try {
+        d.dispose();
+      } catch {
+        // ignore
+      }
+    });
+  };
+
+  return { lampBulbMats, windowGlowMats, applyMood, setCampusExpand, dispose };
 }

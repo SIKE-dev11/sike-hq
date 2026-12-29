@@ -264,6 +264,7 @@ export interface CharacterSharedGeos {
   badgeChipGeo: THREE.BufferGeometry;
   ringGeo: THREE.BufferGeometry;
   avatarProxyGeo: THREE.BufferGeometry;
+  lodSilhouetteGeo: THREE.BufferGeometry;
 }
 
 export function createCharacterSharedGeos(track: Tracker): CharacterSharedGeos {
@@ -293,6 +294,7 @@ export function createCharacterSharedGeos(track: Tracker): CharacterSharedGeos {
     badgeChipGeo: track(new THREE.BoxGeometry(0.09, 0.11, 0.03)),
     ringGeo: track(new THREE.RingGeometry(0.58, 0.74, 28)),
     avatarProxyGeo: track(new THREE.BoxGeometry(0.95, 2.55, 0.95)),
+    lodSilhouetteGeo: track(new THREE.CapsuleGeometry(0.28, 0.95, 3, 6)),
   };
 }
 
@@ -319,7 +321,8 @@ export function buildDistinctEmployeeAvatar(
   proxyMat: THREE.Material,
   hoverLabel: string,
   maxAnisotropy: number,
-  track: Tracker
+  track: Tracker,
+  options?: { skipDeskProps?: boolean }
 ): { rig: AvatarRig; proxy: THREE.Mesh } {
   const shirtMat = track(
     new THREE.MeshStandardMaterial({ color: emp.avatar.shirt, roughness: 0.72, metalness: 0.06 })
@@ -340,24 +343,27 @@ export function buildDistinctEmployeeAvatar(
   const darkMat = track(new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.5 }));
   const statusMat = track(new THREE.MeshBasicMaterial({ color: getStatusAccentHex(emp.status) }));
 
-  // Desk-anchored keyboard and department prop stay on ws
-  const kb = new THREE.Mesh(geos.keyboardGeo, darkMat);
-  kb.position.set(0, 0.825, 0.05);
-  ws.add(kb);
+  // Desk-anchored keyboard and department prop stay on ws (skipped when batched via InstancedMesh)
+  if (!options?.skipDeskProps) {
+    const kb = new THREE.Mesh(geos.keyboardGeo, darkMat);
+    kb.position.set(0, 0.825, 0.05);
+    ws.add(kb);
 
-  const propMat = track(
-    new THREE.MeshStandardMaterial({
-      color: emp.department === 'Engineering' ? '#1e293b' : accentHex,
-      emissive: emp.department === 'Engineering' ? '#38bdf8' : accentHex,
-      emissiveIntensity: 0.26,
-      roughness: 0.32,
-      metalness: 0.25,
-    })
-  );
-  const deskProp = new THREE.Mesh(geos.propBoxGeo, propMat);
-  deskProp.position.set(0.68, 0.835, 0.14);
-  deskProp.rotation.y = -0.28;
-  ws.add(deskProp);
+    const propMat = track(
+      new THREE.MeshStandardMaterial({
+        color: emp.department === 'Engineering' ? '#1e293b' : accentHex,
+        emissive: emp.department === 'Engineering' ? '#38bdf8' : accentHex,
+        emissiveIntensity: 0.26,
+        roughness: 0.32,
+        metalness: 0.25,
+      })
+    );
+    const deskProp = new THREE.Mesh(geos.propBoxGeo, propMat);
+    deskProp.position.set(0.68, 0.835, 0.14);
+    deskProp.rotation.y = -0.28;
+    ws.add(deskProp);
+  }
+  const lodCloseParts: THREE.Object3D[] = [];
 
   // Movable avatar root (positioned at floor level y = 0 in world coordinates)
   const avatarRoot = new THREE.Group();
@@ -419,6 +425,7 @@ export function buildDistinctEmployeeAvatar(
   const idBadge = new THREE.Mesh(geos.badgeChipGeo, statusMat);
   idBadge.position.set(0.13, 0.4, 0.145);
   torsoPivot.add(idBadge);
+  lodCloseParts.push(idBadge);
 
   const buildArm = (ax: number) => {
     const shoulderPivot = new THREE.Group();
@@ -465,6 +472,7 @@ export function buildDistinctEmployeeAvatar(
     const eye = new THREE.Mesh(geos.eye, darkMat);
     eye.position.set(ex, 0.25, 0.225);
     headPivot.add(eye);
+    lodCloseParts.push(eye);
   });
 
   const style = emp.avatar.hairStyle;
@@ -527,17 +535,20 @@ export function buildDistinctEmployeeAvatar(
     const band = new THREE.Mesh(geos.headphoneBand, accentMat);
     band.position.set(0, 0.26, 0.01);
     headPivot.add(band);
+    lodCloseParts.push(band);
     [-0.26, 0.26].forEach((cx) => {
       const cup = new THREE.Mesh(geos.headphoneCup, darkMat);
       cup.rotation.z = Math.PI / 2;
       cup.position.set(cx, 0.24, 0.01);
       headPivot.add(cup);
+      lodCloseParts.push(cup);
     });
   }
   if (['E01', 'E15', 'E17', 'E19', 'E20'].includes(emp.employeeCode)) {
     const frame = new THREE.Mesh(geos.glassesBar, accentMat);
     frame.position.set(0, 0.26, 0.235);
     headPivot.add(frame);
+    lodCloseParts.push(frame);
   }
 
   // Tethered floating role nameplate & pin mounted centered on avatarRoot so labels follow walkers
@@ -597,6 +608,12 @@ export function buildDistinctEmployeeAvatar(
   proxy.userData = { kind: 'employee', id: emp.employeeCode, label: hoverLabel };
   avatarRoot.add(proxy);
 
+  // Level 2 distant silhouette proxy (hidden by default at close/mid range)
+  const lodProxy = new THREE.Mesh(geos.lodSilhouetteGeo, shirtMat);
+  lodProxy.position.set(0, 0.85, 0);
+  lodProxy.visible = false;
+  avatarRoot.add(lodProxy);
+
   return {
     rig: {
       avatarRoot,
@@ -614,6 +631,9 @@ export function buildDistinctEmployeeAvatar(
       highlightRing,
       labelPin: pin,
       labelSprite,
+      lodCloseParts,
+      lodProxy,
+      lodTier: 0,
     },
     proxy,
   };

@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/(settings|activity|tasks|approvals|migrations|backup|employees|media|operations)",
+      "destination": "/api/router?__route=$1"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

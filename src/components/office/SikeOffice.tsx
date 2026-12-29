@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
+  Box,
   Brain,
   ChevronDown,
   ChevronUp,
   HelpCircle,
   Layers,
+  LayoutGrid,
   Maximize2,
   Minimize2,
   Minus,
@@ -25,10 +24,20 @@ import {
 } from 'lucide-react';
 import { useSike } from '../../state/SikeContext';
 import { EmployeeStatus } from '../../types/sike';
-import { buildSikeCampus, CampusBuildResult } from './scene/buildCampus';
-import { DispatchZone } from './scene/avatarLocomotion';
-import { SceneShaderUniforms } from './scene/materialsAndShaders';
+import { EMPLOYEE_ZONE_MAP, StreamableZoneId } from './scene/zoneConfig';
+import type {
+  CameraPresetId,
+  LightingPreset,
+  Office3DControlsApi,
+  PendingJumpTarget,
+} from './scene/mountOffice3D';
 import { EmployeeRosterWidget } from './EmployeeRosterWidget';
+import { Office2DLayout } from './Office2DLayout';
+import { ResolutionScaleControl } from './ResolutionScaleControl';
+import { useAdaptiveLoader } from './scene/useAdaptiveLoader';
+
+const VIEW_MODE_STORAGE_KEY = 'sike_office_view_mode_v3';
+type OfficeViewMode = '3d' | '2d';
 
 interface SikeOfficeProps {
   compact?: boolean;
@@ -36,100 +45,17 @@ interface SikeOfficeProps {
   onOpenBrain?: () => void;
 }
 
-type LightingPreset = 'golden' | 'dusk' | 'noon';
-type CameraPresetId = 'overview' | 'brain' | 'wing';
-
-const CAMERA_PRESETS: Record<
-  CameraPresetId,
-  { pos: [number, number, number]; target: [number, number, number]; label: string }
-> = {
-  overview: { pos: [4, 21, 36], target: [0, 0.8, 1.5], label: 'Front Overview' },
-  brain: { pos: [-22, 11.5, 4.5], target: [-11.2, 1.5, -7.8], label: 'Brain Corner' },
-  wing: { pos: [24, 13.5, 11.5], target: [11.6, 1.1, -1.2], label: 'Server & Ops Wing' },
+const CAMERA_PRESETS: Record<CameraPresetId, { label: string }> = {
+  overview: { label: 'Front Overview' },
+  brain: { label: 'Brain Corner' },
+  wing: { label: 'Server & Ops Wing' },
 };
 
-const LIGHTING_CONFIGS: Record<
-  LightingPreset,
-  {
-    label: string;
-    sunPos: [number, number, number];
-    sunColor: string;
-    sunIntensity: number;
-    skyTop: string;
-    skyHorizon: string;
-    hemiSky: string;
-    hemiGround: string;
-    hemiIntensity: number;
-    fillColor: string;
-    fillIntensity: number;
-    fogColor: string;
-    fogDensity: number;
-    exposure: number;
-    rayOpacity: number;
-  }
-> = {
-  golden: {
-    label: 'Golden Hour',
-    sunPos: [38, 22, 24],
-    sunColor: '#ffca80',
-    sunIntensity: 2.8,
-    skyTop: '#2f4e80',
-    skyHorizon: '#f2b179',
-    hemiSky: '#c7dcf5',
-    hemiGround: '#594b3d',
-    hemiIntensity: 1.15,
-    fillColor: '#98bce8',
-    fillIntensity: 0.72,
-    fogColor: '#e2b690',
-    fogDensity: 0.0065,
-    exposure: 1.08,
-    rayOpacity: 0.09,
-  },
-  dusk: {
-    label: 'Twilight',
-    sunPos: [-32, 13, 18],
-    sunColor: '#ff966b',
-    sunIntensity: 1.55,
-    skyTop: '#162040',
-    skyHorizon: '#705270',
-    hemiSky: '#6376b0',
-    hemiGround: '#242330',
-    hemiIntensity: 0.92,
-    fillColor: '#6d8fd1',
-    fillIntensity: 0.65,
-    fogColor: '#3d3954',
-    fogDensity: 0.0085,
-    exposure: 1.06,
-    rayOpacity: 0.06,
-  },
-  noon: {
-    label: 'Crisp Day',
-    sunPos: [20, 40, 26],
-    sunColor: '#fff8ec',
-    sunIntensity: 2.65,
-    skyTop: '#3e7ec4',
-    skyHorizon: '#d6e6f5',
-    hemiSky: '#dceafc',
-    hemiGround: '#6f7378',
-    hemiIntensity: 1.25,
-    fillColor: '#b0d0f5',
-    fillIntensity: 0.75,
-    fogColor: '#cbdceb',
-    fogDensity: 0.0052,
-    exposure: 1.02,
-    rayOpacity: 0.045,
-  },
+const LIGHTING_CONFIGS: Record<LightingPreset, { label: string }> = {
+  golden: { label: 'Golden Hour' },
+  dusk: { label: 'Twilight' },
+  noon: { label: 'Crisp Day' },
 };
-
-const _camGoalPos = new THREE.Vector3();
-const _camGoalTarget = new THREE.Vector3();
-const _pointer = new THREE.Vector2();
-const _raycaster = new THREE.Raycaster();
-const _livePos = new THREE.Vector3();
-const _panForward = new THREE.Vector3();
-const _panRight = new THREE.Vector3();
-const _panDelta = new THREE.Vector3();
-const _upAxis = new THREE.Vector3(0, 1, 0);
 
 export const SikeOffice: React.FC<SikeOfficeProps> = ({
   compact = false,
@@ -151,6 +77,24 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
   } = useSike();
 
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
+  const {
+    profile: hardwareProfile,
+    resolutionScale,
+    setResolutionScale,
+    hydration,
+    resetHydration,
+    updateHydration,
+  } = useAdaptiveLoader(employees.length);
+
+  const [viewMode, setViewMode] = useState<OfficeViewMode>(() => {
+    try {
+      const saved = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+      if (saved === '2d' || saved === '3d') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return '3d';
+  });
   const [lightingPreset, setLightingPreset] = useState<LightingPreset>('golden');
   const [windStrength, setWindStrength] = useState(0.85);
   const [showRays, setShowRays] = useState(true);
@@ -165,6 +109,17 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
   const [statusOverrides, setStatusOverrides] = useState<Record<string, EmployeeStatus>>({});
   const [hoverLabel, setHoverLabel] = useState<string | null>(null);
   const [webglError, setWebglError] = useState<string | null>(null);
+  const [loading3D, setLoading3D] = useState(false);
+
+  const pendingJumpRef = useRef<PendingJumpTarget | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, viewMode);
+    } catch {
+      // ignore
+    }
+  }, [viewMode]);
 
   const callbacksRef = useRef({
     selectEmployee,
@@ -197,19 +152,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
   const expansionBaysRef = useRef<0 | 1 | 2>(expansionBays);
   expansionBaysRef.current = expansionBays;
 
-  const controlsApiRef = useRef<{
-    applyLighting: (p: LightingPreset) => void;
-    setWind: (w: number) => void;
-    setRays: (v: boolean) => void;
-    setLabelsVisible: (v: boolean) => void;
-    setExpansionBays: (bays: 0 | 1 | 2) => void;
-    setAutoRotate: (v: boolean) => void;
-    flyTo: (preset: CameraPresetId) => void;
-    focusEmployee: (code: string) => void;
-    focusServer: (id: string) => void;
-    dispatchEmployee: (code: string, zone: DispatchZone) => void;
-    zoom: (factor: number) => void;
-  } | null>(null);
+  const controlsApiRef = useRef<Office3DControlsApi | null>(null);
 
   useEffect(() => {
     controlsApiRef.current?.applyLighting(lightingPreset);
@@ -236,601 +179,83 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
   }, [autoRotateEnabled]);
 
   useEffect(() => {
+    controlsApiRef.current?.setResolutionScale(resolutionScale);
+  }, [resolutionScale]);
+
+  useEffect(() => {
     if (reducedMotion) {
       setAutoRotateEnabled(false);
     }
   }, [reducedMotion]);
 
-  // Mount WebGL2 Three.js scene once
+  // Dynamically import and mount the Three.js WebGL2 engine ONLY when in 3D View
+  // (zero Three.js bundle download and zero WebGL context on initial 2D Floorplan paint)
   useEffect(() => {
+    if (viewMode !== '3d') {
+      setHoverLabel(null);
+      setLoading3D(false);
+      setWebglError(null);
+      return;
+    }
     const mount = canvasMountRef.current;
     if (!mount) return;
 
-    const isSoftwareGl = (() => {
-      const testCanvas = document.createElement('canvas');
-      const gl = testCanvas.getContext('webgl2');
-      if (!gl) return true;
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-      const gpu = String(gl.getParameter(param));
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-    })();
+    let cancelled = false;
+    let instance: { api: Office3DControlsApi; dispose: () => void } | null = null;
+    setLoading3D(true);
+    setWebglError(null);
+    resetHydration();
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
-        powerPreference: 'high-performance',
+    import('./scene/mountOffice3D')
+      .then(({ mountOffice3D }) => {
+        if (cancelled) return;
+        instance = mountOffice3D({
+          mount,
+          employees,
+          socialServers,
+          hardwareProfile,
+          initialResolutionScale: resolutionScale,
+          initialWindStrength: windStrength,
+          initialExpansionBays: expansionBaysRef.current,
+          pendingJump: pendingJumpRef.current,
+          getSelectedState: () => selectedStateRef.current,
+          getAutoRotateEnabled: () => autoRotateEnabledRef.current,
+          getReducedMotion: () => reducedMotionRef.current,
+          onSelectEmployee: (code) => callbacksRef.current.selectEmployee(code),
+          onSelectServer: (id) => callbacksRef.current.setSelectedServerId(id),
+          onCameraPresetChange: (preset) => callbacksRef.current.setCameraPreset(preset),
+          onHoverLabel: (label) => setHoverLabel(label),
+          onWebglError: (msg) => setWebglError(msg),
+          onTelemetry: () => {},
+          onHydrationProgress: (loadedRoles, totalRoles, phase) => {
+            if (!cancelled) updateHydration(loadedRoles, phase);
+          },
+          onPendingJumpConsumed: () => {
+            pendingJumpRef.current = null;
+          },
+        });
+        if (instance) {
+          controlsApiRef.current = instance.api;
+          instance.api.applyLighting(lightingPreset);
+          instance.api.setRays(showRays);
+          instance.api.setLabelsVisible(showLabels);
+        }
+        setLoading3D(false);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoading3D(false);
+          setWebglError('Failed to load the 3D office engine. Try switching back to 2D View.');
+        }
       });
-    } catch {
-      setWebglError('WebGL is unavailable in this browser environment.');
-      return;
-    }
-
-    const width = Math.max(1, mount.clientWidth);
-    const height = Math.max(1, mount.clientHeight);
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = LIGHTING_CONFIGS.golden.exposure;
-    renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    mount.appendChild(renderer.domElement);
-
-    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1);
-
-    const scene = new THREE.Scene();
-    const initialLight = LIGHTING_CONFIGS.golden;
-    scene.background = new THREE.Color(initialLight.fogColor);
-    scene.fog = new THREE.FogExp2(initialLight.fogColor, initialLight.fogDensity);
-
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envTex = pmremGenerator.fromScene(roomEnv, 0.04).texture;
-    roomEnv.dispose();
-    scene.environment = envTex;
-    pmremGenerator.dispose();
-
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.3, 380);
-    camera.position.set(...CAMERA_PRESETS.overview.pos);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(...CAMERA_PRESETS.overview.target);
-    controls.enableDamping = !isSoftwareGl;
-    controls.dampingFactor = 0.065;
-    controls.enableRotate = true;
-    controls.enableZoom = true;
-    controls.enablePan = true;
-    controls.screenSpacePanning = true;
-    controls.minAzimuthAngle = -Infinity;
-    controls.maxAzimuthAngle = Infinity;
-    controls.minPolarAngle = 0.06;
-    controls.maxPolarAngle = Math.PI * 0.485;
-    controls.minDistance = 2.8;
-    controls.maxDistance = 120;
-    controls.mouseButtons = {
-      LEFT: THREE.MOUSE.ROTATE,
-      MIDDLE: THREE.MOUSE.DOLLY,
-      RIGHT: THREE.MOUSE.PAN,
-    };
-    controls.touches = {
-      ONE: THREE.TOUCH.ROTATE,
-      TWO: THREE.TOUCH.DOLLY_PAN,
-    };
-    controls.autoRotate = autoRotateEnabledRef.current;
-    controls.autoRotateSpeed = 0.72;
-    controls.update();
-    renderer.domElement.style.pointerEvents = 'auto';
-    renderer.domElement.style.touchAction = 'none';
-
-    const uniforms: SceneShaderUniforms = {
-      time: { value: 0 },
-      sunDir: { value: new THREE.Vector3(...initialLight.sunPos).normalize() },
-      sunColor: { value: new THREE.Color(initialLight.sunColor) },
-      skyTopColor: { value: new THREE.Color(initialLight.skyTop) },
-      skyHorizonColor: { value: new THREE.Color(initialLight.skyHorizon) },
-      windStrength: { value: windStrength },
-      rayOpacity: { value: initialLight.rayOpacity },
-    };
-
-    const keySun = new THREE.DirectionalLight(initialLight.sunColor, initialLight.sunIntensity);
-    keySun.position.set(...initialLight.sunPos);
-    keySun.castShadow = !isSoftwareGl;
-    keySun.shadow.mapSize.set(2048, 2048);
-    keySun.shadow.camera.left = -36;
-    keySun.shadow.camera.right = 36;
-    keySun.shadow.camera.top = 34;
-    keySun.shadow.camera.bottom = -34;
-    keySun.shadow.camera.near = 6;
-    keySun.shadow.camera.far = 110;
-    keySun.shadow.bias = -0.0005;
-    keySun.shadow.normalBias = 0.025;
-    scene.add(keySun);
-
-    const hemiLight = new THREE.HemisphereLight(
-      initialLight.hemiSky,
-      initialLight.hemiGround,
-      initialLight.hemiIntensity
-    );
-    scene.add(hemiLight);
-
-    const fillLight = new THREE.DirectionalLight(initialLight.fillColor, initialLight.fillIntensity);
-    fillLight.position.set(-28, 18, -22);
-    scene.add(fillLight);
-
-    const campus: CampusBuildResult = buildSikeCampus(
-      scene,
-      uniforms,
-      employees,
-      socialServers,
-      isSoftwareGl,
-      maxAnisotropy
-    );
-    campus.applyUrbanMood('golden');
-
-    if (!isSoftwareGl) {
-      renderer.compile(scene, camera);
-    }
-
-    let transitionActive = false;
-    let isDragging = false;
-    const IDLE_RESUME_MS = 4500;
-    let lastInteractionTs = -IDLE_RESUME_MS - 1000;
-    _camGoalPos.set(...CAMERA_PRESETS.overview.pos);
-    _camGoalTarget.set(...CAMERA_PRESETS.overview.target);
-
-    const onControlStart = () => {
-      transitionActive = false;
-      isDragging = true;
-      controls.autoRotate = false;
-      lastInteractionTs = performance.now();
-    };
-    const onControlEnd = () => {
-      isDragging = false;
-      lastInteractionTs = performance.now();
-    };
-    controls.addEventListener('start', onControlStart);
-    controls.addEventListener('end', onControlEnd);
-
-    let activeRayOpacity = initialLight.rayOpacity;
-    let raysEnabled = true;
-
-    controlsApiRef.current = {
-      applyLighting: (p) => {
-        const cfg = LIGHTING_CONFIGS[p];
-        keySun.position.set(...cfg.sunPos);
-        keySun.color.set(cfg.sunColor);
-        keySun.intensity = cfg.sunIntensity;
-        hemiLight.color.set(cfg.hemiSky);
-        hemiLight.groundColor.set(cfg.hemiGround);
-        hemiLight.intensity = cfg.hemiIntensity;
-        fillLight.color.set(cfg.fillColor);
-        fillLight.intensity = cfg.fillIntensity;
-        uniforms.sunDir.value.set(...cfg.sunPos).normalize();
-        uniforms.sunColor.value.set(cfg.sunColor);
-        uniforms.skyTopColor.value.set(cfg.skyTop);
-        uniforms.skyHorizonColor.value.set(cfg.skyHorizon);
-        activeRayOpacity = cfg.rayOpacity;
-        uniforms.rayOpacity.value = raysEnabled ? activeRayOpacity : 0;
-        if (scene.background instanceof THREE.Color) scene.background.set(cfg.fogColor);
-        if (scene.fog instanceof THREE.FogExp2) {
-          scene.fog.color.set(cfg.fogColor);
-          scene.fog.density = cfg.fogDensity;
-        }
-        renderer.toneMappingExposure = cfg.exposure;
-        campus.applyUrbanMood(p);
-      },
-      setWind: (w) => {
-        uniforms.windStrength.value = w;
-      },
-      setRays: (v) => {
-        raysEnabled = v;
-        uniforms.rayOpacity.value = v ? activeRayOpacity : 0;
-        campus.volumetricGroup.visible = v;
-      },
-      setLabelsVisible: (v) => {
-        campus.locomotion.setLabelsVisible(v);
-      },
-      setExpansionBays: (bays) => {
-        campus.setExpansionBays(bays);
-      },
-      setAutoRotate: (v) => {
-        if (v) {
-          lastInteractionTs = -IDLE_RESUME_MS - 1000;
-          controls.autoRotate = !transitionActive && !isDragging;
-        } else {
-          controls.autoRotate = false;
-        }
-      },
-      flyTo: (preset) => {
-        const target = CAMERA_PRESETS[preset];
-        _camGoalPos.set(...target.pos);
-        _camGoalTarget.set(...target.target);
-        transitionActive = true;
-        controls.autoRotate = false;
-        lastInteractionTs = performance.now();
-      },
-      focusEmployee: (code) => {
-        if (campus.locomotion.getLivePosition(code, _livePos)) {
-          _camGoalTarget.set(_livePos.x, 1.2, _livePos.z);
-          _camGoalPos.set(
-            _livePos.x + (_livePos.x > 4 ? -4.5 : 4.5),
-            5.8,
-            _livePos.z + 7.2
-          );
-        } else {
-          const p = campus.employeePositions.get(code);
-          if (!p) return;
-          _camGoalTarget.set(p[0], p[1] + 1.2, p[2]);
-          _camGoalPos.set(p[0] + (p[0] > 4 ? -4.5 : 4.5), p[1] + 5.8, p[2] + 7.2);
-        }
-        transitionActive = true;
-        controls.autoRotate = false;
-        lastInteractionTs = performance.now();
-      },
-      focusServer: (id) => {
-        const p = campus.serverPositions.get(id);
-        if (!p) return;
-        _camGoalTarget.set(p[0], 1.2, p[2]);
-        _camGoalPos.set(p[0] - 2.4, 4.6, p[2] + 6.8);
-        transitionActive = true;
-        controls.autoRotate = false;
-        lastInteractionTs = performance.now();
-      },
-      dispatchEmployee: (code, zone) => {
-        campus.locomotion.dispatchToZone(code, zone);
-      },
-      zoom: (factor) => {
-        transitionActive = false;
-        controls.autoRotate = false;
-        lastInteractionTs = performance.now();
-        const offset = camera.position.clone().sub(controls.target);
-        const dist = Math.max(
-          controls.minDistance,
-          Math.min(controls.maxDistance, offset.length() * factor)
-        );
-        offset.setLength(dist);
-        camera.position.copy(controls.target).add(offset);
-        controls.update();
-      },
-    };
-
-    if (expansionBaysRef.current !== 0) {
-      campus.setExpansionBays(expansionBaysRef.current);
-    }
-    if (selectedStateRef.current.selectedEmployeeCode && !isSoftwareGl) {
-      controlsApiRef.current.focusEmployee(selectedStateRef.current.selectedEmployeeCode);
-    }
-
-    let downX = 0;
-    let downY = 0;
-    let lastMoveTs = 0;
-
-    const updatePointer = (e: PointerEvent) => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      _pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      _pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-    };
-
-    const onPointerDown = (e: PointerEvent) => {
-      downX = e.clientX;
-      downY = e.clientY;
-      // Pause orbital auto-rotation immediately on pointer contact
-      controls.autoRotate = false;
-      lastInteractionTs = performance.now();
-    };
-
-    const onPointerCancel = () => {
-      isDragging = false;
-      lastInteractionTs = performance.now();
-      renderer.domElement.style.cursor = 'grab';
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      // Skip raycasting while orbiting/panning to preserve smooth 60fps drag performance
-      if (isDragging) return;
-      const now = performance.now();
-      if (now - lastMoveTs < 45) return;
-      lastMoveTs = now;
-      updatePointer(e);
-      _raycaster.setFromCamera(_pointer, camera);
-      const hits = _raycaster.intersectObjects(campus.interactiveTargets, false);
-      if (hits.length > 0) {
-        const obj = hits[0].object;
-        const { kind, id, label } = obj.userData as {
-          kind?: string;
-          id?: string;
-          label?: string;
-        };
-        if (kind === 'employee' && id && selectedStateRef.current.hiddenCodes[id]) {
-          setHoverLabel(null);
-          renderer.domElement.style.cursor = 'grab';
-          return;
-        }
-        setHoverLabel(label ?? null);
-        renderer.domElement.style.cursor = 'pointer';
-      } else {
-        setHoverLabel(null);
-        renderer.domElement.style.cursor = 'grab';
-      }
-    };
-
-    const onPointerUp = (e: PointerEvent) => {
-      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
-      updatePointer(e);
-      _raycaster.setFromCamera(_pointer, camera);
-      const hits = _raycaster.intersectObjects(campus.interactiveTargets, false);
-      if (hits.length === 0) return;
-      const { kind, id } = hits[0].object.userData as { kind?: string; id?: string };
-      if (kind === 'employee' && id) {
-        if (selectedStateRef.current.hiddenCodes[id]) return;
-        callbacksRef.current.selectEmployee(id);
-        controlsApiRef.current?.focusEmployee(id);
-      } else if (kind === 'server' && id) {
-        callbacksRef.current.setSelectedServerId(id);
-        controlsApiRef.current?.focusServer(id);
-      } else if (kind === 'brain') {
-        callbacksRef.current.setCameraPreset('brain');
-        controlsApiRef.current?.flyTo('brain');
-      }
-    };
-
-    renderer.domElement.style.cursor = 'grab';
-    renderer.domElement.addEventListener('pointerdown', onPointerDown);
-    renderer.domElement.addEventListener('pointermove', onPointerMove);
-    renderer.domElement.addEventListener('pointerup', onPointerUp);
-    renderer.domElement.addEventListener('pointercancel', onPointerCancel);
-
-    // Optional directional X/Y/Z keyboard panning (WASD/Arrows = XZ, Q/E = Y elevation, R = reset)
-    const keysDown = new Set<string>();
-    const isTypingTarget = (target: EventTarget | null) => {
-      if (!(target instanceof HTMLElement)) return false;
-      const tag = target.tagName;
-      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target)) return;
-      const k = e.key.toLowerCase();
-      if (k === 'r') {
-        controlsApiRef.current?.flyTo('overview');
-        return;
-      }
-      if (
-        k === 'w' || k === 'a' || k === 's' || k === 'd' ||
-        k === 'q' || k === 'e' ||
-        k === 'arrowup' || k === 'arrowdown' || k === 'arrowleft' || k === 'arrowright'
-      ) {
-        keysDown.add(k);
-        transitionActive = false;
-        controls.autoRotate = false;
-        lastInteractionTs = performance.now();
-      }
-    };
-    const onKeyUp = (e: KeyboardEvent) => {
-      keysDown.delete(e.key.toLowerCase());
-    };
-    const onWindowBlur = () => keysDown.clear();
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', onWindowBlur);
-
-    const ro = new ResizeObserver(() => {
-      if (!mount) return;
-      const w = Math.max(1, mount.clientWidth);
-      const h = Math.max(1, mount.clientHeight);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    });
-    ro.observe(mount);
-
-    let frameId = 0;
-    let disposed = false;
-    let isPageVisible = !document.hidden;
-    let isCanvasInView = true;
-    let loopPaused = false;
-    const clock = new THREE.Clock();
-
-    function scheduleNext() {
-      if (disposed) return;
-      if (!isPageVisible || !isCanvasInView) {
-        loopPaused = true;
-        return;
-      }
-      loopPaused = false;
-      if (isSoftwareGl) afterDraw(tick);
-      else frameId = requestAnimationFrame(tick);
-    }
-
-    function resumeLoopIfNeeded() {
-      if (disposed || !loopPaused || !isPageVisible || !isCanvasInView) return;
-      loopPaused = false;
-      clock.getDelta(); // Reset delta so paused duration doesn't cause a jump
-      if (isSoftwareGl) afterDraw(tick);
-      else frameId = requestAnimationFrame(tick);
-    }
-
-    const onVisibilityChange = () => {
-      isPageVisible = !document.hidden;
-      if (isPageVisible) {
-        resumeLoopIfNeeded();
-      } else {
-        cancelAnimationFrame(frameId);
-        clearTimeout(frameId);
-        loopPaused = true;
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    const viewObserver =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            (entries) => {
-              const visibleNow = entries.some((entry) => entry.isIntersecting);
-              isCanvasInView = visibleNow;
-              if (visibleNow) {
-                resumeLoopIfNeeded();
-              } else {
-                cancelAnimationFrame(frameId);
-                clearTimeout(frameId);
-                loopPaused = true;
-              }
-            },
-            { threshold: 0.02 }
-          )
-        : null;
-    viewObserver?.observe(mount);
-
-    function afterDraw(cb: () => void) {
-      const gl = renderer.getContext() as WebGL2RenderingContext;
-      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      gl.flush();
-      const poll = () => {
-        if (disposed || !isPageVisible || !isCanvasInView) {
-          if (sync) gl.deleteSync(sync);
-          if (!disposed) loopPaused = true;
-          return;
-        }
-        const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
-        if (state === gl.UNSIGNALED) {
-          frameId = window.setTimeout(poll, 5);
-        } else {
-          if (sync) gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 80);
-        }
-      };
-      frameId = window.setTimeout(poll, 5);
-    }
-
-    const tick = () => {
-      if (disposed) return;
-      if (!isPageVisible || !isCanvasInView) {
-        loopPaused = true;
-        return;
-      }
-      const delta = Math.min(0.05, clock.getDelta());
-      const elapsed = clock.elapsedTime;
-      uniforms.time.value = elapsed;
-
-      campus.brainOrbGroup.position.y = 2.0 + Math.sin(elapsed * 1.4) * 0.1;
-      campus.brainRings[0].rotation.y = elapsed * 0.55;
-      campus.brainRings[0].rotation.x = Math.sin(elapsed * 0.35) * 0.25;
-      campus.brainRings[1].rotation.z = -elapsed * 0.4;
-
-      campus.dustPoints.rotation.y = elapsed * 0.018;
-
-      const {
-        selectedEmployeeCode: selEmp,
-        selectedServerId: selSrv,
-        hiddenCodes: hidden,
-      } = selectedStateRef.current;
-
-      // Update dynamic walking, pathfinding, idle-to-active pose blending, visibility & highlight rings
-      campus.locomotion.update(
-        delta,
-        elapsed,
-        selEmp,
-        hidden,
-        camera.position.x,
-        camera.position.z,
-        reducedMotionRef.current
-      );
-
-      // Update blinking standby diagnostic LEDs & subtle airflow shimmer inside Server Room racks
-      campus.updateServerAnimations(elapsed, reducedMotionRef.current);
-
-      campus.serverHighlights.forEach((mesh, id) => {
-        const mat = mesh.material as THREE.MeshBasicMaterial;
-        mat.opacity = selSrv === id ? 0.9 : 0.0;
-      });
-
-      // Apply smooth directional X/Y/Z keyboard panning (zero per-frame heap allocation)
-      if (keysDown.size > 0) {
-        const panSpeed = 16 * delta;
-        _panDelta.set(0, 0, 0);
-        camera.getWorldDirection(_panForward);
-        _panForward.y = 0;
-        if (_panForward.lengthSq() > 1e-6) _panForward.normalize();
-        _panRight.crossVectors(_panForward, _upAxis).normalize();
-
-        if (keysDown.has('w') || keysDown.has('arrowup')) _panDelta.addScaledVector(_panForward, panSpeed);
-        if (keysDown.has('s') || keysDown.has('arrowdown')) _panDelta.addScaledVector(_panForward, -panSpeed);
-        if (keysDown.has('d') || keysDown.has('arrowright')) _panDelta.addScaledVector(_panRight, panSpeed);
-        if (keysDown.has('a') || keysDown.has('arrowleft')) _panDelta.addScaledVector(_panRight, -panSpeed);
-        if (keysDown.has('e')) _panDelta.y += panSpeed * 0.75;
-        if (keysDown.has('q')) _panDelta.y -= panSpeed * 0.75;
-
-        if (_panDelta.lengthSq() > 0) {
-          camera.position.add(_panDelta);
-          controls.target.add(_panDelta);
-          controls.target.x = THREE.MathUtils.clamp(controls.target.x, -38, 38);
-          controls.target.z = THREE.MathUtils.clamp(controls.target.z, -34, 34);
-          controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0.2, 18);
-          camera.position.y = Math.max(0.8, camera.position.y);
-          lastInteractionTs = performance.now();
-        }
-      }
-
-      if (transitionActive) {
-        camera.position.x = THREE.MathUtils.damp(camera.position.x, _camGoalPos.x, 5.2, delta);
-        camera.position.y = THREE.MathUtils.damp(camera.position.y, _camGoalPos.y, 5.2, delta);
-        camera.position.z = THREE.MathUtils.damp(camera.position.z, _camGoalPos.z, 5.2, delta);
-        controls.target.x = THREE.MathUtils.damp(controls.target.x, _camGoalTarget.x, 5.2, delta);
-        controls.target.y = THREE.MathUtils.damp(controls.target.y, _camGoalTarget.y, 5.2, delta);
-        controls.target.z = THREE.MathUtils.damp(controls.target.z, _camGoalTarget.z, 5.2, delta);
-        if (
-          camera.position.distanceTo(_camGoalPos) < 0.08 &&
-          controls.target.distanceTo(_camGoalTarget) < 0.05
-        ) {
-          transitionActive = false;
-          lastInteractionTs = performance.now();
-        }
-      }
-
-      controls.autoRotate =
-        autoRotateEnabledRef.current &&
-        !transitionActive &&
-        !isDragging &&
-        performance.now() - lastInteractionTs > IDLE_RESUME_MS;
-
-      controls.update();
-      renderer.render(scene, camera);
-
-      scheduleNext();
-    };
-
-    scheduleNext();
 
     return () => {
-      disposed = true;
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      viewObserver?.disconnect();
-      ro.disconnect();
-      controls.removeEventListener('start', onControlStart);
-      controls.removeEventListener('end', onControlEnd);
-      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
-      renderer.domElement.removeEventListener('pointermove', onPointerMove);
-      renderer.domElement.removeEventListener('pointerup', onPointerUp);
-      renderer.domElement.removeEventListener('pointercancel', onPointerCancel);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-      window.removeEventListener('blur', onWindowBlur);
-      controls.dispose();
-      campus.dispose();
-      envTex.dispose();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === mount) {
-        mount.removeChild(renderer.domElement);
-      }
+      cancelled = true;
+      instance?.dispose();
       controlsApiRef.current = null;
     };
-    // Mount once; state sync happens via refs and controlsApiRef
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // Re-mount cleanly when toggling between 2D Layout Mode and 3D View
+  }, [viewMode]);
 
   const handleBrainClick = () => {
     if (onOpenBrain) onOpenBrain();
@@ -845,7 +270,30 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
   const handleSelectAndFocus = (code: string) => {
     selectEmployee(code);
     setHiddenCodes((prev) => (prev[code] ? { ...prev, [code]: false } : prev));
+    if (viewMode === '2d') {
+      pendingJumpRef.current = {
+        zoneId: EMPLOYEE_ZONE_MAP[code] ?? 'openfloor',
+        employeeCode: code,
+      };
+      setViewMode('3d');
+      return;
+    }
     controlsApiRef.current?.focusEmployee(code);
+  };
+
+  const handleJumpToZoneFrom2D = (zoneId: StreamableZoneId) => {
+    if (zoneId === 'brain') setCameraPreset('brain');
+    else if (zoneId === 'serverwing') setCameraPreset('wing');
+    else setCameraPreset('overview');
+    pendingJumpRef.current = { zoneId };
+    setViewMode('3d');
+  };
+
+  const handleJumpToServerFrom2D = (serverId: string) => {
+    setSelectedServerId(serverId);
+    setCameraPreset('wing');
+    pendingJumpRef.current = { zoneId: 'serverwing', serverId };
+    setViewMode('3d');
   };
 
   const handleDropdownChange = (val: string) => {
@@ -888,6 +336,41 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          {/* Instant 2D Layout Mode / 3D View Toggle */}
+          <div
+            className="inline-flex items-center rounded border border-outline-variant overflow-hidden"
+            role="group"
+            aria-label="Office view mode"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('2d')}
+              aria-pressed={viewMode === '2d'}
+              title="Switch to fast 2D floorplan & quick-jump directory (pauses WebGL)"
+              className={`h-8 px-2 text-xs inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
+                viewMode === '2d'
+                  ? 'bg-primary text-on-primary font-medium'
+                  : 'bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">2D</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('3d')}
+              aria-pressed={viewMode === '3d'}
+              title="Switch to interactive 3D studio view"
+              className={`h-8 px-2 text-xs inline-flex items-center gap-1 whitespace-nowrap border-l border-outline-variant transition-colors ${
+                viewMode === '3d'
+                  ? 'bg-primary text-on-primary font-medium'
+                  : 'bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
+              }`}
+            >
+              <Box className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">3D</span>
+            </button>
+          </div>
           <label
             className="sr-only"
             htmlFor={compact ? 'office3d-jump-compact' : 'office3d-jump-main'}
@@ -921,17 +404,19 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
           <div className="inline-flex items-center rounded border border-outline-variant bg-surface-container overflow-hidden">
             <button
               type="button"
+              disabled={viewMode === '2d'}
               onClick={() => controlsApiRef.current?.zoom(1.18)}
               aria-label="Zoom out"
-              className="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
+              className="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high disabled:opacity-40 disabled:pointer-events-none"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
+              disabled={viewMode === '2d'}
               onClick={() => controlsApiRef.current?.zoom(0.84)}
               aria-label="Zoom in"
-              className="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border-l border-outline-variant"
+              className="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border-l border-outline-variant disabled:opacity-40 disabled:pointer-events-none"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -939,20 +424,22 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
 
           <button
             type="button"
+            disabled={viewMode === '2d'}
             onClick={() => handleCameraPreset('overview')}
             aria-label="Fit office to screen"
             title="Fit studio to view"
-            className="h-8 w-8 rounded border border-outline-variant bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
+            className="h-8 w-8 rounded border border-outline-variant bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high disabled:opacity-40 disabled:pointer-events-none"
           >
             <Scan className="w-3.5 h-3.5" />
           </button>
 
           <button
             type="button"
+            disabled={viewMode === '2d'}
             onClick={() => handleCameraPreset('overview')}
             aria-label="Reset camera view"
             title="Reset view"
-            className="h-8 w-8 rounded border border-outline-variant bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
+            className="h-8 w-8 rounded border border-outline-variant bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high disabled:opacity-40 disabled:pointer-events-none"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -990,23 +477,78 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
               {immersiveMode ? 'Exit Immersive' : 'Immersive'}
             </span>
           </button>
+
+          <ResolutionScaleControl
+            scale={resolutionScale}
+            baseDpr={hardwareProfile.baseDpr}
+            hardwareTier={hardwareProfile.tier}
+            recommendedScale={hardwareProfile.recommendedScale}
+            disabled={viewMode === '2d'}
+            onChange={setResolutionScale}
+          />
         </div>
       </div>
 
-      {/* Isolated 3D WebGL Viewport */}
+      {/* Viewport: Zero-WebGL 2D Quick-Jump Mode OR Isolated 3D WebGL Viewport */}
       <div className="relative flex-1 min-h-0 overflow-hidden">
-        <div ref={canvasMountRef} className="w-full h-full select-none" />
+        {viewMode === '2d' ? (
+          <Office2DLayout
+            employees={employees}
+            socialServers={socialServers}
+            selectedEmployeeCode={selectedEmployeeCode}
+            selectedServerId={selectedServerId}
+            statusOverrides={statusOverrides}
+            onSelectEmployee={(code) => {
+              selectEmployee(code);
+              setHiddenCodes((prev) => (prev[code] ? { ...prev, [code]: false } : prev));
+            }}
+            onSelectServer={(serverId) => {
+              setSelectedServerId(serverId);
+            }}
+            onJumpToZone={handleJumpToZoneFrom2D}
+            onJumpToEmployee={(code, zoneId) => {
+              selectEmployee(code);
+              setHiddenCodes((prev) => (prev[code] ? { ...prev, [code]: false } : prev));
+              pendingJumpRef.current = { zoneId, employeeCode: code };
+              setViewMode('3d');
+            }}
+            onJumpToServer={handleJumpToServerFrom2D}
+          />
+        ) : (
+          <div ref={canvasMountRef} className="w-full h-full select-none" />
+        )}
 
-        {webglError && (
+        {viewMode === '3d' && loading3D && !webglError && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#0c120d]/90 text-xs text-on-surface-variant">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-outline-variant bg-[#121c15]">
+              <Box className="w-3.5 h-3.5 text-primary animate-pulse" />
+              Loading 3D studio engine…
+            </span>
+          </div>
+        )}
+
+        {viewMode === '3d' && webglError && (
           <div className="absolute inset-0 flex items-center justify-center bg-[#0c120d] p-6 text-center text-xs text-on-surface-variant">
             {webglError}
           </div>
         )}
 
         {/* Lightweight hover chip (no backdrop-blur over WebGL) */}
-        {hoverLabel && !activeServer && (
+        {viewMode === '3d' && hoverLabel && !activeServer && (
           <div className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-md glass-webgl-hud border text-[11px] font-medium text-on-surface">
             {hoverLabel}
+          </div>
+        )}
+
+        {/* Subtle non-blocking staggered hydration indicator (camera remains fully interactive) */}
+        {viewMode === '3d' && !loading3D && !webglError && hydration.phase !== 'ready' && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none absolute bottom-16 left-3 z-10 px-2.5 py-1.5 rounded-md border glass-webgl-hud text-[11px] font-mono text-on-surface inline-flex items-center gap-2"
+          >
+            <span className="w-2 h-2 rounded-full bg-primary animate-pulse shrink-0" />
+            <span>{hydration.label}</span>
           </div>
         )}
 
@@ -1099,7 +641,8 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
           />
         )}
 
-        {/* Collapsible 3-Way Bird's-Eye Camera & Lighting Dock */}
+        {/* Collapsible 3-Way Bird's-Eye Camera & Lighting Dock (3D mode only) */}
+        {viewMode === '3d' && (
         <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center max-w-[94%]">
           <button
             type="button"
@@ -1281,6 +824,7 @@ export const SikeOffice: React.FC<SikeOfficeProps> = ({
             </div>
           )}
         </div>
+        )}
       </div>
     </div>
   );
