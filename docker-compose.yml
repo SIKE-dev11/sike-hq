@@ -1,0 +1,69 @@
+# Optional self-hosted Docker Compose stack: SIKE + PostgreSQL 16 + MinIO (S3-compatible storage).
+# Set SIKE_USER_NAME, SIKE_PASSWORD, POSTGRES_PASSWORD, MINIO_ROOT_USER, MINIO_ROOT_PASSWORD, and CRON_SECRET
+# in your local shell or a gitignored .env file before running `docker compose up --build`.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sike}
+      POSTGRES_USER: ${POSTGRES_USER:-sike}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - sike_pg_data:/var/lib/postgresql/data
+      - ./api/_lib/migrations/sql/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sike} -d ${POSTGRES_DB:-sike}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - sike_minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sike:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      SIKE_RUNTIME: docker
+      SIKE_USER_NAME: ${SIKE_USER_NAME:?Set SIKE_USER_NAME}
+      SIKE_PASSWORD: ${SIKE_PASSWORD:?Set SIKE_PASSWORD}
+      SIKE_DB_PROVIDER: postgres
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sike}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sike}
+      PGSSLMODE: disable
+      SIKE_STORAGE_PROVIDER: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:-sike-media}
+      S3_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      S3_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      S3_FORCE_PATH_STYLE: "true"
+      CRON_SECRET: ${CRON_SECRET:-}
+
+volumes:
+  sike_pg_data:
+  sike_minio_data:
